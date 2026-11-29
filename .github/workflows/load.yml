@@ -56,13 +56,15 @@ jobs:
         run: docker compose -f load/compose.load.yaml build sentium-web
 
       - name: Run the load test
-        run: LOAD_SKIP_BUILD=1 load/run.sh "$PROFILE"
+        run: LOAD_SKIP_BUILD=1 bash load/run.sh "$PROFILE"
 
       - name: Write the job summary
         if: ${{ !cancelled() }}
         run: |
           {
             echo "## Load test: $PROFILE"
+            if [ -f "load/results/$PROFILE-results.md" ]; then cat "load/results/$PROFILE-results.md"; fi
+            echo
             if [ -f "load/results/$PROFILE-comparison.md" ]; then cat "load/results/$PROFILE-comparison.md"; fi
             echo
             echo "The k6 HTML report, the full summary JSON and the container resource samples are in the run's artifacts."

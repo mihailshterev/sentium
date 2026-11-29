@@ -1,0 +1,30 @@
+{
+  "createdAt": "2026-11-29T09:36:55.384Z",
+  "note": "Accepted k6 run; regenerate with compare.mjs --update.",
+  "metrics": {
+    "chat_accept_ms": {
+      "p(95)": 40.91,
+      "p(99)": 53.55
+    },
+    "http_req_duration{type:read}": {
+      "p(95)": 29.72,
+      "p(99)": 161.52
+    },
+    "http_req_duration{type:search}": {
+      "p(95)": 81.65,
+      "p(99)": 183.78
+    },
+    "chat_turn_ms": {
+      "p(95)": 2122.7,
+      "p(99)": 2204.54
+    },
+    "http_req_duration{type:auth}": {
+      "p(95)": 352.53,
+      "p(99)": 356.08
+    },
+    "http_req_duration{type:write}": {
+      "p(95)": 29.4,
+      "p(99)": 134.42
+    }
+  }
+}
