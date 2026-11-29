@@ -915,6 +915,21 @@ Provide the `internal-api-key` parameter via the dashboard prompt or `dotnet use
 
 ### Docker Compose (Method B)
 
+**Other devices time out, but the portal works on the host itself (Windows).**
+When Docker Desktop first starts, Windows asks whether to allow `com.docker.backend` through the firewall; dismissing
+that prompt creates inbound **block** rules for it, and a block rule overrides any allow rule. In PowerShell as
+Administrator, check and disable them, then allow the two ports Sentium publishes on Private networks only:
+
+```powershell
+Get-NetFirewallApplicationFilter | Where-Object Program -match 'com.docker.backend' |
+  Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Block' } |
+  Disable-NetFirewallRule
+New-NetFirewallRule -DisplayName "Sentium HTTP/HTTPS" -Direction Inbound -Protocol TCP -LocalPort 80,443 -Action Allow -Profile Private
+```
+
+Make sure the network itself is set to Private. Test from the other device with
+`Test-NetConnection <hostname> -Port 443`; `ping` is blocked by Windows by default and proves nothing.
+
 **The build fails during `pnpm install` with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`.**
 Make sure you are on a current checkout - the frontend Dockerfiles must copy each package's
 `pnpm-workspace.yaml` (which carries the pnpm `overrides`) alongside `package.json` and
