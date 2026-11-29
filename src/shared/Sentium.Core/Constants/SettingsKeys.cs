@@ -32,4 +32,9 @@ public static class SettingsKeys
     /// A user's own Evaluation preferences, such as the Judge model.
     /// </summary>
     public const string Evaluation = "evaluation";
+
+    /// <summary>
+    /// A user's own Daily Brief preferences: whether it is written each morning, and when.
+    /// </summary>
+    public const string DailyBrief = "daily-brief";
 }

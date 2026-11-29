@@ -17,6 +17,7 @@ public sealed class SettingsSchemaProviderTests
     [InlineData(SettingsKeys.UserCalendar, typeof(UserCalendarSettings), SettingsScope.Personal)]
     [InlineData(SettingsKeys.Companion, typeof(CompanionSettings), SettingsScope.Personal)]
     [InlineData(SettingsKeys.Evaluation, typeof(EvaluationSettings), SettingsScope.Personal)]
+    [InlineData(SettingsKeys.DailyBrief, typeof(DailyBriefSettings), SettingsScope.Personal)]
     [InlineData(SettingsKeys.Inference, typeof(InferenceSettings), SettingsScope.Household)]
     [InlineData(SettingsKeys.Calendar, typeof(CalendarSettings), SettingsScope.Household)]
     [InlineData(SettingsKeys.Pdp, typeof(PdpSettings), SettingsScope.Household)]
@@ -33,17 +34,17 @@ public sealed class SettingsSchemaProviderTests
     [Fact]
     public void Catalog_HasNoOtherGroups()
     {
-        Assert.Equal(10, Catalog.All.Count);
+        Assert.Equal(11, Catalog.All.Count);
     }
 
     [Fact]
     public void Sections_ListPersonalBeforeHousehold_InOrder()
     {
         Assert.Equal(
-            ["agents", "calendar", "companion", "evaluations", "inference", "household-calendar", "security", "access", "mcp", "monitoring"],
+            ["agents", "calendar", "companion", "evaluations", "daily-brief", "inference", "household-calendar", "security", "access", "mcp", "monitoring"],
             _sut.Sections.Select(s => s.Id));
-        Assert.All(_sut.Sections.Take(4), s => Assert.Equal(SettingsSchemaProvider.PersonalScope, s.Scope));
-        Assert.All(_sut.Sections.Skip(4), s => Assert.Equal(SettingsSchemaProvider.HouseholdScope, s.Scope));
+        Assert.All(_sut.Sections.Take(5), s => Assert.Equal(SettingsSchemaProvider.PersonalScope, s.Scope));
+        Assert.All(_sut.Sections.Skip(5), s => Assert.Equal(SettingsSchemaProvider.HouseholdScope, s.Scope));
     }
 
     [Fact]

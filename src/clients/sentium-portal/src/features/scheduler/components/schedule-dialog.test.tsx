@@ -43,12 +43,12 @@ beforeEach(() => {
   vi.spyOn(schedulerHooks, "useSaveScheduleMutation").mockReturnValue(save);
   vi.spyOn(schedulerHooks, "useScheduleTemplates").mockReturnValue([
     {
-      id: "morning-briefing",
-      name: "Morning briefing",
+      id: "daily-check",
+      name: "Daily check",
       description: "Every day at 07:30.",
       agentName: "TimelinePlanner",
       cronExpression: "0 30 7 ? * *",
-      prompt: "Prepare my morning briefing.",
+      prompt: "Check my day.",
     },
   ]);
   vi.spyOn(schedulerHooks, "usePreApprovableTools").mockImplementation((target) => ({
@@ -74,7 +74,7 @@ describe("ScheduleDialog", () => {
     const onClose = vi.fn();
     render(<ScheduleDialog onClose={onClose} />);
 
-    fireEvent.click(screen.getByTestId("schedule-template-morning-briefing"));
+    fireEvent.click(screen.getByTestId("schedule-template-daily-check"));
     expect(screen.getByTestId("cadence-preview")).toHaveTextContent("Every day at 07:30");
 
     fireEvent.click(screen.getByRole("checkbox", { name: /execute_code_sandbox/ }));
@@ -84,12 +84,12 @@ describe("ScheduleDialog", () => {
       expect(save.mutateAsync).toHaveBeenCalledWith({
         jobId: undefined,
         payload: {
-          name: "Morning briefing",
+          name: "Daily check",
           kind: "Agent",
           cronExpression: "0 30 7 ? * *",
           agentName: "TimelinePlanner",
           workflowId: undefined,
-          prompt: "Prepare my morning briefing.",
+          prompt: "Check my day.",
           preApprovedTools: ["execute_code_sandbox"],
         },
       }),

@@ -435,6 +435,15 @@
         "resolved": "10.0.13",
         "contentHash": "E4JC7KcY4j1yx9uy8tVsHlGThnwLdUWtUz6aLHCqbN/jbtwbwbZgnVEF9atUr/7ynFCbo8Rbij056Y9bWM9ALg=="
       },
+      "sentium.aurora": {
+        "type": "Project",
+        "dependencies": {
+          "Sentium.Core": "[1.0.0, )",
+          "Sentium.Identity": "[1.0.0, )",
+          "Sentium.Infrastructure": "[1.0.0, )",
+          "Sentium.Registry": "[1.0.0, )"
+        }
+      },
       "sentium.codex": {
         "type": "Project",
         "dependencies": {
@@ -517,6 +526,7 @@
       "sentium.nuntius": {
         "type": "Project",
         "dependencies": {
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )"
@@ -530,6 +540,7 @@
           "Microsoft.Agents.AI.Workflows": "[1.28.0, )",
           "Microsoft.Extensions.AI": "[10.11.0, )",
           "PdfPig": "[0.1.16, )",
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Codex": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
@@ -563,6 +574,7 @@
         "dependencies": {
           "Quartz.Extensions.Hosting": "[3.22.10, )",
           "Quartz.Serialization.SystemTextJson": "[3.22.10, )",
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
           "Sentium.Praxis": "[1.0.0, )",
@@ -593,6 +605,7 @@
       "sentium.tempus": {
         "type": "Project",
         "dependencies": {
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
@@ -602,6 +615,7 @@
       "sentium.vigil": {
         "type": "Project",
         "dependencies": {
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",

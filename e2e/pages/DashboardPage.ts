@@ -1,8 +1,12 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 export class DashboardPage {
   constructor(private readonly page: Page) {}
+
+  get briefCard(): Locator {
+    return this.page.getByRole("region", { name: "Daily brief" });
+  }
 
   async goto(): Promise<void> {
     await this.page.goto("/");

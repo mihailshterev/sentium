@@ -179,7 +179,7 @@ export function ScheduleDialog({ job, onClose }: ScheduleDialogProps) {
             id="schedule-name"
             value={name}
             maxLength={NAME_MAX}
-            placeholder="Morning briefing"
+            placeholder="Weekly digest"
             onChange={(e) => setName(e.target.value)}
           />
         </FormField>

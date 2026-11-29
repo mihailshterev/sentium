@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Sentium.Aurora;
 using Sentium.Codex;
 using Sentium.Identity;
 using Sentium.Locus;
@@ -30,6 +31,7 @@ public sealed class ModuleLayeringTests
         typeof(IdentityModuleExtensions).Assembly,
         typeof(RegistryModuleExtensions).Assembly,
         typeof(NuntiusModuleExtensions).Assembly,
+        typeof(AuroraModuleExtensions).Assembly,
         typeof(SentinelModuleExtensions).Assembly,
         typeof(CodexModuleExtensions).Assembly,
         typeof(LocusModuleExtensions).Assembly,

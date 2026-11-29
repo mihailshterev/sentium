@@ -32,4 +32,9 @@ public static class RealtimeTopics
     public const string SentinelAudit = "sentinel.audit";
     public const string Vault = "vault";
     public const string Onboarding = "onboarding";
+
+    /// <summary>
+    /// The user's Daily Brief started or finished generating.
+    /// </summary>
+    public const string DailyBrief = "daily-brief";
 }

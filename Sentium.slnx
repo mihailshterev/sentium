@@ -21,6 +21,7 @@
     <Project Path="src/hosts/Sentium.Web/Sentium.Web.csproj" />
   </Folder>
   <Folder Name="/src/modules/">
+    <Project Path="src/modules/Aurora/Sentium.Aurora.csproj" />
     <Project Path="src/modules/Codex/Sentium.Codex.csproj" />
     <Project Path="src/modules/Identity/Sentium.Identity.csproj" />
     <Project Path="src/modules/Locus/Sentium.Locus.csproj" />

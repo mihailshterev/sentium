@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sentium.Aurora.Contracts;
 using Sentium.Identity.Contracts;
 using Sentium.Infrastructure.Extensions;
 using Sentium.Registry.Contracts;
@@ -6,6 +7,7 @@ using Sentium.Tempus.Contracts;
 using Sentium.Tempus.Data;
 using Sentium.Tempus.Features.Agents;
 using Sentium.Tempus.Features.Calendar;
+using Sentium.Tempus.Features.DailyBrief;
 using Sentium.Tempus.Features.Notes;
 using Sentium.Tempus.Features.Overview;
 using Sentium.Tempus.Features.Proposals;
@@ -49,6 +51,8 @@ public static class TempusModuleExtensions
         services.AddHostedService<TimelineReminderWorker>();
 
         services.AddSingleton<IUserRemovalObserver, TempusUserDataRemover>();
+
+        services.AddScoped<IDailyBriefSource, TimelineBriefSource>();
 
         return builder;
     }

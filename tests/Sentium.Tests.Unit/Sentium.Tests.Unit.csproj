@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\modules\Codex\Sentium.Codex.csproj" />
     <ProjectReference Include="..\..\src\modules\Locus\Sentium.Locus.csproj" />
     <ProjectReference Include="..\..\src\modules\Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\..\src\modules\Aurora\Sentium.Aurora.csproj" />
     <ProjectReference Include="..\..\src\modules\Tempus\Sentium.Tempus.csproj" />
     <ProjectReference Include="..\..\src\modules\Memoria\Sentium.Memoria.csproj" />
     <ProjectReference Include="..\..\src\modules\Praxis\Sentium.Praxis.csproj" />
