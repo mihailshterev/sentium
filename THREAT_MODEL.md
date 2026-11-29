@@ -327,6 +327,17 @@ Accepted under the self-hosted, single-operator, trusted-network deployment mode
   the host through the Docker socket. Inadequate for a hostile/multi-tenant network (upgrade path:
   mTLS or per-service credentials).
 - **One process, one database login.** A flaw in any module exposes the data of all of them.
+- **The setup wizard (install time only).** `install.sh` / `install.ps1` start `Sentium.Setup` for the duration of
+  an install. It listens on `127.0.0.1` only (`--listen` widens it, with a warning), and every API call needs a session
+  cookie (HttpOnly, SameSite=Strict) obtained with a 256-bit one-time token that the script puts in the URL fragment
+  (never sent in a request line or logged). It gets **no Docker socket**: the script on the host runs `docker compose`
+  and reports back through files in `.setup/`, so the container can only write `.env` and requests into the mounted
+  checkout. It runs read-only, without capabilities, as the installing user on Linux, and the script stops it when
+  the wizard finishes or the script exits. Existing secrets are never replaced, and the previous `.env` is kept as
+  `.env.bak-<time>`; the secrets in `.env` (and its backups) are as sensitive as before and stay on the host.
+- **Root CA over plain HTTP.** Caddy serves the installation's root certificate at `http://<host>/sentium-root-ca.crt`
+  so devices that do not trust it yet can fetch it. A network attacker could swap it on the way; the welcome flow and
+  the wizard show its SHA-256 fingerprint to compare on each device before trusting it.
 - **Trusted `Sovereign`.** The administrator can read all audit, change governance config, and
   bypass data isolation. There is no protection against a malicious Sovereign - they own the host.
 - **Container escape via kernel 0-day, or abuse of the Docker socket.** Mitigated, not eliminated

@@ -31,4 +31,5 @@ public static class RealtimeTopics
     public const string Schedules = "scheduler.jobs";
     public const string SentinelAudit = "sentinel.audit";
     public const string Vault = "vault";
+    public const string Onboarding = "onboarding";
 }

@@ -15,6 +15,7 @@ export const REALTIME_TOPICS = {
   schedules: "scheduler.jobs",
   sentinelAudit: "sentinel.audit",
   vault: "vault",
+  onboarding: "onboarding",
 } as const;
 
 export type RealtimeTopic = (typeof REALTIME_TOPICS)[keyof typeof REALTIME_TOPICS];

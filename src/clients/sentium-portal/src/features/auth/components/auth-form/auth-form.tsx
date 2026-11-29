@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@/shared/forms/zod-resolver";
 import { AlertCircle, ArrowRight, Lock, User } from "lucide-react";
@@ -8,6 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/form-controls";
 import { registerSchema } from "../../schemas/auth.register";
 import { loginSchema, type LoginFormData } from "../../schemas/auth.login";
+import { useRegistrationStatus } from "../../hooks/useRegistrationStatus";
 
 type Mode = "login" | "register";
 
@@ -15,42 +16,6 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "login", label: "Sign in" },
   { id: "register", label: "Register" },
 ];
-
-/** Whether the server accepts a new account; `bootstrap` means none exists yet and the first becomes the Sovereign. */
-interface RegistrationStatus {
-  open: boolean;
-  bootstrap: boolean;
-}
-
-const CLOSED: RegistrationStatus = { open: false, bootstrap: false };
-
-/** Registration is offered only while the server accepts it; on any failure the form is sign-in only. */
-function useRegistrationStatus(): RegistrationStatus {
-  const [status, setStatus] = useState<RegistrationStatus>(CLOSED);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    fetch(`${BASE_URL}/identity/account/registration`, { credentials: "include" })
-      .then((res) => (res.ok ? (res.json() as Promise<Partial<RegistrationStatus>>) : CLOSED))
-      .then((body) => {
-        if (!cancelled) {
-          setStatus({ open: body.open === true, bootstrap: body.bootstrap === true });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setStatus(CLOSED);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return status;
-}
 
 function FieldError({ children }: { children: React.ReactNode }) {
   return (

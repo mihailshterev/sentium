@@ -1,4 +1,6 @@
+import { Navigate } from "react-router";
 import styles from "./landing.module.css";
+import { useRegistrationStatus } from "../hooks/useRegistrationStatus";
 import { AuthForm } from "../components/auth-form/auth-form";
 import { CosmosBackground } from "@/shared/ui/cosmos-background";
 import { OrbitalMap, type OrbitalNode } from "@/shared/ui/orbital";
@@ -19,6 +21,13 @@ const MODULES: OrbitalNode[] = [
 ].map((name) => ({ id: name, label: name, tone: name === "identity" ? "accent" : "neutral" }));
 
 export function LoginView() {
+  const { bootstrap } = useRegistrationStatus();
+
+  // A fresh installation has nobody to sign in: claiming it comes first.
+  if (bootstrap) {
+    return <Navigate to="/welcome" replace />;
+  }
+
   return (
     <div className={styles.root}>
       <CosmosBackground />

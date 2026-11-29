@@ -1,0 +1,32 @@
+# The setup wizard, started (and stopped again) by install.sh / install.ps1. It is a separate Compose project so it
+# never mixes with the Sentium stack. It listens on 127.0.0.1 only and needs the one-time SETUP_TOKEN the script puts
+# in the URL it opens. It has no Docker socket: the script on the host runs `docker compose` and reports back through
+# files in .setup/; the container only writes .env and requests into the mounted checkout.
+name: sentium-setup
+
+services:
+  setup:
+    image: sentium-setup:local
+    build:
+      context: ../..
+      dockerfile: src/hosts/Sentium.Setup/Dockerfile
+    environment:
+      Setup__Token: ${SETUP_TOKEN:?Start the wizard with install.sh or install.ps1}
+      Setup__InstallDirectory: /install
+    ports:
+      - "${SETUP_BIND:-127.0.0.1}:${SETUP_PORT:-8099}:8080"
+    volumes:
+      - ../..:/install
+    # The readiness check reaches the stack's published HTTPS port on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # The host user's uid:gid on Linux, so .env stays owned by whoever ran the installer.
+    user: "${SETUP_USER:-0:0}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"

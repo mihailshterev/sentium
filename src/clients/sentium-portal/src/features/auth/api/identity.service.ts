@@ -29,6 +29,28 @@ export interface PagedResponse<T> {
   totalPages: number;
 }
 
+/** Whether the sign-in page may offer registration; `bootstrap` means no account exists yet. */
+export interface RegistrationStatus {
+  open: boolean;
+  bootstrap: boolean;
+}
+
+export function getRegistrationStatus() {
+  return client.get<RegistrationStatus>("/identity/account/registration");
+}
+
+export interface RegisterPayload {
+  userName: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+/** Creates the account and signs it in (the response sets the session cookie). */
+export function registerAccount(payload: RegisterPayload) {
+  return client.post<{ id: string; userName: string }>("/identity/account/register", payload);
+}
+
 export function getMe() {
   return client.get<UserProfile>("/identity/account/me");
 }

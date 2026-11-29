@@ -2,6 +2,7 @@ import { AlertCircle } from "lucide-react";
 import styles from "../profile.module.css";
 import { useRole } from "@/shared/auth/hooks/useRole";
 import { MyDevicesCard } from "@/features/devices";
+import { ReplayWelcomeButton } from "@/features/onboarding";
 import { useAvatar } from "@/features/profile/hooks/useAvatar";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { Badge } from "@/shared/ui/badge";
@@ -21,7 +22,7 @@ export function ProfileView() {
   const displayName = profile ? `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.userName : "—";
 
   return (
-    <Page title="Profile" subtitle="Your account details">
+    <Page title="Profile" subtitle="Your account details" actions={<ReplayWelcomeButton />}>
       <Card padding="none" className={styles.card}>
         {isLoading ? (
           <div className={styles.loading} aria-busy="true">

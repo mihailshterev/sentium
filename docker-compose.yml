@@ -188,14 +188,21 @@ services:
     logging: *default-logging
     <<: *llama-server
     command:
-      - --no-webui
-      - --metrics
-      - --model=/models/embeddinggemma-2-Q8_0.gguf
-      - --embeddings
-      - --ctx-size=8192
-      - --batch-size=2048
-      - --ubatch-size=2048
-      - --parallel=4
+      [
+        "--no-webui",
+        "--metrics",
+        "--model",
+        "/models/embeddinggemma-2-Q8_0.gguf",
+        "--embeddings",
+        "--ctx-size",
+        "8192",
+        "--batch-size",
+        "2048",
+        "--ubatch-size",
+        "2048",
+        "--parallel",
+        "4",
+      ]
     ports:
       - "127.0.0.1:8091:8080"
     volumes:

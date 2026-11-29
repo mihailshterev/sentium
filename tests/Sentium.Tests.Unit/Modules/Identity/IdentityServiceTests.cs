@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Sentium.Identity.Entities;
 using Sentium.Identity.Features.Account;
+using Sentium.Identity.Features.Onboarding;
 using Sentium.Registry.Contracts;
 using Xunit;
 
@@ -30,7 +31,7 @@ public sealed class IdentityServiceTests
             null, null, null, null);
 
         var logger = Substitute.For<ILogger<IdentityService>>();
-        _service = new IdentityService(_userManager, _signInManager, null!, Substitute.For<ISettingsService>(), logger);
+        _service = new IdentityService(_userManager, _signInManager, null!, Substitute.For<ISettingsService>(), Substitute.For<IOnboardingService>(), logger);
     }
 
     [Fact]

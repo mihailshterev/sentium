@@ -9,6 +9,7 @@ using Sentium.Identity.Entities;
 using Sentium.Identity.Features.Account;
 using Sentium.Identity.Features.Avatars;
 using Sentium.Identity.Features.Devices;
+using Sentium.Identity.Features.Onboarding;
 using Sentium.Identity.Features.RoleManagement;
 using Sentium.Identity.Features.Security;
 using Sentium.Identity.Features.Users;
@@ -102,6 +103,7 @@ public static class IdentityModuleExtensions
         });
 
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IOnboardingService, OnboardingService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IUserService, UserService>();
         services.AddSingleton<IUserDirectory, ScopedUserDirectory>();

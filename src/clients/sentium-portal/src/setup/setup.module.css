@@ -1,0 +1,110 @@
+/* A lone message panel: an invalid link or a failed start. */
+.notice {
+  position: relative;
+  width: min(640px, 100%);
+  padding: var(--space-7);
+  border: 1px solid var(--mat-thick-border);
+  border-radius: var(--radius-xl);
+  background: var(--mat-thick-bg);
+  box-shadow: var(--mat-thick-shadow);
+  backdrop-filter: var(--mat-thick-filter);
+}
+
+/* Additions to the welcome flow's layout (features/onboarding) that only the setup wizard needs. */
+.checks {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 22px minmax(140px, 220px) 1fr;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  font-size: var(--text-sm);
+}
+
+.check[data-level="pass"] .checkIcon {
+  color: var(--success);
+}
+
+.check[data-level="warn"] .checkIcon {
+  color: var(--warning);
+}
+
+.check[data-level="fail"] .checkIcon {
+  color: var(--danger);
+}
+
+.checkLabel {
+  color: var(--text-primary);
+}
+
+.checkDetail {
+  color: var(--text-muted);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: var(--space-2) var(--space-4);
+  max-width: 720px;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.summary dt {
+  color: var(--text-muted);
+}
+
+.summary dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  word-break: break-all;
+}
+
+.log {
+  max-height: 280px;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-dark);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.details summary {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.details[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.numberInput {
+  max-width: 140px;
+}
+
+@media (max-width: 640px) {
+  .check,
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}
