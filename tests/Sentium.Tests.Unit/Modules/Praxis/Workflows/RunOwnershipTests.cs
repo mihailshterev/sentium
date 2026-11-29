@@ -44,4 +44,22 @@ public sealed class RunOwnershipTests : IDisposable
         Assert.True(_registry.CancelOwned("stream-1", Owner));
         Assert.True(_run.IsCancellationRequested);
     }
+
+    [Fact]
+    public void CancelUnowned_LeavesAUsersRunAlone()
+    {
+        _registry.Register("stream-1", Owner, _run);
+
+        Assert.False(_registry.CancelUnowned("stream-1"));
+        Assert.False(_run.IsCancellationRequested);
+    }
+
+    [Fact]
+    public void CancelUnowned_StopsARunThatActsForNobody()
+    {
+        _registry.Register("stream-1", ownerId: null, _run);
+
+        Assert.True(_registry.CancelUnowned("stream-1"));
+        Assert.True(_run.IsCancellationRequested);
+    }
 }

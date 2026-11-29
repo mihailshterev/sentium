@@ -31,6 +31,11 @@ internal sealed class WorkflowExecutionRegistry : IWorkflowExecutionRegistry
         return !string.IsNullOrWhiteSpace(streamId) && _running.TryGetValue(streamId, out var run) && run.OwnerId == ownerId && TryCancel(run);
     }
 
+    public bool CancelUnowned(string streamId)
+    {
+        return !string.IsNullOrWhiteSpace(streamId) && _running.TryGetValue(streamId, out var run) && run.OwnerId is null && TryCancel(run);
+    }
+
     public IReadOnlyList<RunningWorkflow> Snapshot()
     {
         return [.. _running.Select(entry => new RunningWorkflow(entry.Key, entry.Value.OwnerId, entry.Value.Label, entry.Value.StartedAt))];

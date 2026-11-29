@@ -5,16 +5,16 @@ using Sentium.Infrastructure.Security;
 namespace Sentium.Infrastructure.Caching;
 
 /// <summary>
-/// Values are stored per caller scope (a user, all Sovereigns, or background work), because the query filters make
-/// the same query return different rows for each. Tags are not scoped: a write by any caller (a Sovereign editing a
-/// member's data, a background worker updating a status) must invalidate every scope's copy, or the owner keeps
-/// seeing stale data until it expires.
+/// Values are stored per caller scope (a user, or background work), because the query filters make the same query
+/// return different rows for each. Sovereigns are keyed per user too: some data (conversations, memories) stays private
+/// even from them. Tags are not scoped: a write by any caller (a Sovereign editing a member's data, a background worker
+/// updating a status) must invalidate every scope's copy, or the owner keeps seeing stale data until it expires.
 /// </summary>
 internal sealed class ScopedCache(HybridCache cache, ICurrentUser currentUser, ILogger<ScopedCache> logger) : IScopedCache
 {
     private const string KeyTagPrefix = "key:";
 
-    private string Scope => currentUser.IsSovereign ? "sovereign" : currentUser.UserId?.ToString() ?? "anon";
+    private string Scope => currentUser.IsSystem ? "system" : currentUser.UserId?.ToString() ?? "anon";
 
     public async ValueTask<T> GetOrCreateAsync<T>(string key, Func<CancellationToken, ValueTask<T>> factory, string tag, CancellationToken ct = default)
     {

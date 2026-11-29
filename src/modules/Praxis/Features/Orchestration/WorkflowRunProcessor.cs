@@ -326,11 +326,11 @@ internal sealed class WorkflowRunProcessor(
     }
 
     /// <summary>
-    /// Sovereigns see every user's run history, so they hear about every run.
+    /// A run is private to its user; Sovereigns see only the runs that act for nobody.
     /// </summary>
     private void PublishRunRecorded(Guid? userId)
     {
-        var audience = userId is { } owner ? RealtimeAudience.User(owner, includeSovereigns: true) : RealtimeAudience.Sovereigns;
+        var audience = userId is { } owner ? RealtimeAudience.User(owner) : RealtimeAudience.Sovereigns;
         realtime.Publish(new RealtimeEvent(RealtimeTopics.WorkflowRuns, audience));
     }
 

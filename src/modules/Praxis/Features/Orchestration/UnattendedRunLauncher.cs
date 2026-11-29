@@ -41,7 +41,7 @@ internal sealed class UnattendedRunLauncher(
             Schedule = new ScheduledRun(request.ScheduleId, request.ScheduleName, new UnattendedRunPolicy(preApproved)),
         };
 
-        // Claimed like an interactive run, so only the owner (or a Sovereign) can follow it.
+        // Claimed like an interactive run, so only the owner can follow it.
         streamRelay.Claim(trigger.StreamId, request.OwnerId);
 
         try

@@ -28,5 +28,10 @@ internal interface IWorkflowExecutionRegistry
     /// </summary>
     bool CancelOwned(string streamId, Guid ownerId);
 
+    /// <summary>
+    /// <see cref="Cancel"/>, but only a run that acts for no user (a system schedule).
+    /// </summary>
+    bool CancelUnowned(string streamId);
+
     IReadOnlyList<RunningWorkflow> Snapshot();
 }
