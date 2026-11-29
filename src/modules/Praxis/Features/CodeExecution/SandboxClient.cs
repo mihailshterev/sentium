@@ -168,7 +168,6 @@ internal sealed class SandboxClient(
                 })]
             }, ct);
 
-            // An execution is private to its user; Sovereigns see only the ones that act for nobody.
             var audience = request.UserId is { } userId ? RealtimeAudience.User(userId) : RealtimeAudience.Sovereigns;
             realtime.Publish(new RealtimeEvent(RealtimeTopics.SandboxExecutions, audience));
         }

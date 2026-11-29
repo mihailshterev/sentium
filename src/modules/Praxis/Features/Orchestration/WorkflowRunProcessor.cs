@@ -325,9 +325,6 @@ internal sealed class WorkflowRunProcessor(
         return trigger.WorkflowName is { Length: > 0 } workflowName ? $"Workflow: {workflowName}" : "Dynamic workflow";
     }
 
-    /// <summary>
-    /// A run is private to its user; Sovereigns see only the runs that act for nobody.
-    /// </summary>
     private void PublishRunRecorded(Guid? userId)
     {
         var audience = userId is { } owner ? RealtimeAudience.User(owner) : RealtimeAudience.Sovereigns;

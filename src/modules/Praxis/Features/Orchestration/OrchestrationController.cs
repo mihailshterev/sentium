@@ -124,7 +124,6 @@ internal sealed class OrchestrationController(
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public IActionResult CancelRun(string streamId)
     {
-        // A run is private to its user, Sovereigns included; only a run that acts for nobody is theirs to stop.
         var signalled = currentUser.UserId is { } userId
             && (executionRegistry.CancelOwned(streamId, userId) || (currentUser.IsSovereign && executionRegistry.CancelUnowned(streamId)));
 

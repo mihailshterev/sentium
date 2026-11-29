@@ -40,7 +40,7 @@ internal sealed class PraxisDbContext : DbContext
 
     /// <summary>
     /// Sandbox run history. The Sandbox service is stateless, so Praxis records every run it dispatches. Each run
-    /// belongs to the user it acted for; runs without one (system work, or recorded before ownership existed) are Sovereign-only.
+    /// belongs to the user it acted for; runs without one (recorded before ownership existed) are Sovereign-only.
     /// </summary>
     public DbSet<ExecutionLogEntry> ExecutionLogs { get; set; }
 
@@ -104,8 +104,6 @@ internal sealed class PraxisDbContext : DbContext
                 .WithOne(m => m.Conversation)
                 .HasForeignKey(m => m.ConversationId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // A conversation is private even from a Sovereign, like a memory: only its owner and system work see it.
             entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId);
         });
 
@@ -174,8 +172,6 @@ internal sealed class PraxisDbContext : DbContext
                 .HasForeignKey(e => e.WorkflowId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.SetNull);
-            // A run holds its user's prompt and results, so it is private even from a Sovereign. Ownerless runs (system
-            // schedules) belong to nobody and stay visible to Sovereigns.
             entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId || (BypassUserScope && e.UserId == null));
         });
 
@@ -196,7 +192,6 @@ internal sealed class PraxisDbContext : DbContext
                 .HasForeignKey(e => e.WorkspaceId)
                 .OnDelete(DeleteBehavior.SetNull)
                 .IsRequired(false);
-            // Uploaded documents (chat attachments included) are private even from a Sovereign.
             entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId);
         });
 
@@ -222,8 +217,6 @@ internal sealed class PraxisDbContext : DbContext
             entity.HasIndex(e => e.IsIngested);
             entity.HasIndex(e => e.UserId);
             entity.HasIndex(e => e.IsGlobal);
-            // A private learning can carry personal details from its conversation, so it is private even from a Sovereign.
-            // Ownerless private learnings (system runs) stay visible to Sovereigns.
             entity.HasQueryFilter(e => SystemScope || e.IsGlobal || e.UserId == ScopeUserId || (BypassUserScope && e.UserId == null));
         });
 
@@ -283,8 +276,6 @@ internal sealed class PraxisDbContext : DbContext
 
             entity.HasIndex(e => e.ExecutedAt);
             entity.HasIndex(e => new { e.UserId, e.ExecutedAt });
-            // Sandbox code and output often contain the user's data, so a run is private even from a Sovereign. Runs without
-            // an owner stay visible to Sovereigns.
             entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId || (BypassUserScope && e.UserId == null));
 
             entity.OwnsMany(e => e.FileContext, owned =>

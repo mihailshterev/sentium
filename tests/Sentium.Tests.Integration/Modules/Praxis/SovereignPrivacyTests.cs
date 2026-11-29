@@ -12,10 +12,6 @@ using Xunit;
 
 namespace Sentium.Tests.Integration.Modules.Praxis;
 
-/// <summary>
-/// A member's personal content stays theirs: a Sovereign administers the household, but cannot read another user's
-/// workspaces, files, workflow runs, sandbox history or private learnings. Work that acts for nobody stays visible.
-/// </summary>
 public sealed class SovereignPrivacyTests(MonolithWebApplicationFactory factory) : IClassFixture<MonolithWebApplicationFactory>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
