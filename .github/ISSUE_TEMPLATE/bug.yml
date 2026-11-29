@@ -1,18 +1,49 @@
-name: "🐞 Bug"
+name: "Bug"
 description: "Something is broken"
-title: "[Bug]: "
-labels: ["bug"]
+type: Bug
 assignees:
-  - Shredrox
+  - mihailshterev
 body:
   - type: textarea
+    id: what-happened
     attributes:
       label: What happened?
       description: Describe the bug clearly
     validations:
       required: true
 
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+
   - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Docker Compose
+        - Aspire (local dev)
+        - Other
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant log output or stack traces
+      render: shell
+
+  - type: dropdown
+    id: severity
     attributes:
       label: Severity
       options:

@@ -1,13 +1,21 @@
-name: "🚀 Feature"
+name: "Feature"
 description: "New user-facing functionality"
-title: "[Feature]: "
-labels: ["feature"]
+type: Feature
 assignees:
-  - Shredrox
+  - mihailshterev
 body:
   - type: textarea
+    id: description
     attributes:
       label: Description
-      description: Provide a detailed description of the feature
+      description: What should the feature do, and why is it needed?
     validations:
       required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: How do we know it's done?
+      placeholder: |
+        - [ ] ...
