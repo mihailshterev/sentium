@@ -1,11 +1,18 @@
-name: "📈 Improvement"
+name: "Improvement"
 description: "Improve existing behavior"
-title: "[Improve]: "
+type: Task
 labels: ["improvement"]
 assignees:
-  - Shredrox
+  - mihailshterev
 body:
   - type: textarea
+    id: current-behavior
+    attributes:
+      label: Current behavior
+      description: What does it do today, and what's lacking?
+
+  - type: textarea
+    id: proposed-improvement
     attributes:
       label: Proposed improvement
     validations:

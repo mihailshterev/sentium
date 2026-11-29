@@ -1,13 +1,19 @@
-name: "🧪 Tech Debt"
+name: "Tech Debt"
 description: "Internal cleanup or refactor"
-title: "[Tech Debt]: "
+type: Task
 labels: ["tech-debt"]
 assignees:
-  - Shredrox
+  - mihailshterev
 body:
   - type: textarea
+    id: problem
     attributes:
-      label: What’s wrong?
+      label: What's wrong?
       description: What hurts, smells, or is risky?
     validations:
       required: true
+
+  - type: textarea
+    id: proposed-fix
+    attributes:
+      label: Proposed fix
