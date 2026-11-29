@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using Sentium.Aurora.Contracts;
 using Sentium.Core.Constants;
 using Sentium.Identity.Contracts;
 using Sentium.Infrastructure.Diagnostics;
@@ -11,6 +12,7 @@ using Sentium.Infrastructure.Security;
 using Sentium.Infrastructure.Speech;
 using Sentium.Vigil.Data;
 using Sentium.Vigil.Features.Backups;
+using Sentium.Vigil.Features.DailyBrief;
 using Sentium.Vigil.Features.Devices;
 using Sentium.Vigil.Features.Inference;
 using Sentium.Vigil.Features.Metrics;
@@ -63,6 +65,8 @@ public static class VigilModuleExtensions
         services.AddHostedService<DeviceOfflineWatcher>();
 
         RegisterInferenceMetrics(services, builder.Configuration);
+
+        services.AddScoped<IDailyBriefSource, SystemHealthBriefSource>();
 
         return builder;
     }

@@ -10,6 +10,8 @@ import { WorkflowRunsFeed } from "../components/workflow-runs-feed";
 import { useAttention } from "../hooks/useAttention";
 import { useAgents } from "@/features/agents/hooks/useAgents";
 import { useConversations } from "@/features/assistant/hooks/useConversations";
+import { BriefCard } from "@/features/brief/components/brief-card";
+import { useDailyBrief, useRegenerateBrief } from "@/features/brief/hooks/useDailyBrief";
 import { useKnowledgeBaseStats } from "@/features/knowledge-base/hooks/useKnowledgeBaseStats";
 import { useModelCatalog } from "@/features/models/hooks/useModelCatalog";
 import { useProfile } from "@/features/profile/hooks/useProfile";
@@ -31,12 +33,14 @@ function greeting(firstName?: string | null): string {
   return firstName ? `${part}, ${firstName}` : part;
 }
 
-/** Home: what needs attention, where you left off, then the headline numbers and recent activity. */
+/** Home: today's brief, what needs attention, where you left off, then the headline numbers and recent activity. */
 export function DashboardView() {
   const navigate = useNavigate();
   const { profile } = useProfile();
 
   const attention = useAttention();
+  const { brief, isLoading: briefLoading } = useDailyBrief();
+  const { regenerate, isRequesting } = useRegenerateBrief();
   const { conversations, isLoading: conversationsLoading } = useConversations();
   const { agents, isLoading: agentsLoading } = useAgents();
   const { workflows, isLoading: workflowsLoading } = useWorkflows();
@@ -76,6 +80,8 @@ export function DashboardView() {
         </>
       }
     >
+      <BriefCard brief={brief} loading={briefLoading} requesting={isRequesting} onRegenerate={regenerate} />
+
       <StatusStrip items={attention.items} services={services} metrics={metrics} loading={attention.isLoading} />
 
       <div className={styles.topGrid}>

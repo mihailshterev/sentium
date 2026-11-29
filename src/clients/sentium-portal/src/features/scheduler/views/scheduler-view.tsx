@@ -164,7 +164,7 @@ export function SchedulerView() {
                 {!isLoading && jobs.length === 0 && (
                   <tr>
                     <td colSpan={COLUMNS} className={styles.emptyCell}>
-                      No schedules yet. Create one, or start from the morning briefing template.
+                      No schedules yet. Create one, or start from the weekly digest template.
                     </td>
                   </tr>
                 )}

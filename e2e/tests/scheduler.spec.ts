@@ -26,9 +26,8 @@ test.describe("Scheduler", () => {
     await expect(page.getByText(/deleting a schedule removes it permanently/i)).toBeVisible();
   });
 
-  test("offers the morning briefing and weekly digest templates", async ({ page, schedulerPage }) => {
+  test("offers the weekly digest template", async ({ page, schedulerPage }) => {
     await schedulerPage.openNewSchedule();
-    await expect(page.getByTestId("schedule-template-morning-briefing")).toBeVisible();
     await expect(page.getByTestId("schedule-template-weekly-digest")).toBeVisible();
   });
 

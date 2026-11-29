@@ -1,9 +1,11 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sentium.Aurora.Contracts;
 using Sentium.Identity.Contracts;
 using Sentium.Infrastructure.Extensions;
 using Sentium.Infrastructure.Retention;
 using Sentium.Nuntius.Contracts;
 using Sentium.Nuntius.Data;
+using Sentium.Nuntius.Features.DailyBrief;
 using Sentium.Nuntius.Features.Devices;
 using Sentium.Nuntius.Features.Inbox;
 using Sentium.Nuntius.Features.Publishing;
@@ -40,6 +42,8 @@ public static class NuntiusModuleExtensions
 
         services.AddSingleton<IUserRemovalObserver, InboxUserDataRemover>();
         services.AddRetentionSweep<NotificationRetention>();
+
+        services.AddScoped<IDailyBriefSource, InboxBriefSource>();
 
         return builder;
     }

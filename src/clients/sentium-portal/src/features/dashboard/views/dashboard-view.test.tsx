@@ -16,6 +16,7 @@ import * as useIncidentsHook from "@/features/vigil/hooks/useIncidents";
 import * as useInboxHook from "@/features/notifications/hooks/useInbox";
 import * as useConversationsHook from "@/features/assistant/hooks/useConversations";
 import * as useProfileHook from "@/features/profile/hooks/useProfile";
+import * as useDailyBriefHook from "@/features/brief/hooks/useDailyBrief";
 import type { AgentRecord } from "@/features/agents/types/agents";
 import type { WorkflowRecord, WorkflowRun } from "@/features/workflows/types/workflows";
 import type { ServiceHealthStatus } from "@/features/vigil/types/serviceHealth";
@@ -151,6 +152,8 @@ beforeEach(() => {
     conversations: [{ id: "c1", title: "Trip plan", model: "gemma", createdAt: new Date().toISOString() }],
     isLoading: false,
   } as unknown as ReturnType<typeof useConversationsHook.useConversations>);
+  vi.spyOn(useDailyBriefHook, "useDailyBrief").mockReturnValue({ brief: undefined, isLoading: true, error: null });
+  vi.spyOn(useDailyBriefHook, "useRegenerateBrief").mockReturnValue({ regenerate: vi.fn(), isRequesting: false });
   vi.spyOn(useProfileHook, "useProfile").mockReturnValue({
     profile: { firstName: "Ada" },
   } as unknown as ReturnType<typeof useProfileHook.useProfile>);

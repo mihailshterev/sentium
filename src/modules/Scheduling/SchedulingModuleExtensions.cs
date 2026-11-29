@@ -1,10 +1,12 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Quartz;
+using Sentium.Aurora.Contracts;
 using Sentium.Core.Constants;
 using Sentium.Identity.Contracts;
 using Sentium.Infrastructure.BackgroundWork;
 using Sentium.Praxis.Contracts;
 using Sentium.Scheduling.Features.BackgroundJobs;
+using Sentium.Scheduling.Features.DailyBrief;
 using Sentium.Scheduling.Features.Jobs;
 
 namespace Sentium.Scheduling;
@@ -62,6 +64,8 @@ public static class SchedulingModuleExtensions
             options.AwaitApplicationStarted = true;
             options.WaitForJobsToComplete = true;
         });
+
+        services.AddScoped<IDailyBriefSource, SchedulesBriefSource>();
 
         return builder;
     }

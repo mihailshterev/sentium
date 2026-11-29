@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Sentium.Aurora.Data;
 using Sentium.Codex.Data;
 using Sentium.Identity.Data;
 using Sentium.Locus.Data;
@@ -27,6 +28,7 @@ public sealed class MigrationSnapshotTests
         ["Identity"] = () => new IdentityDbContextFactory().CreateDbContext([]),
         ["Registry"] = () => new RegistryDbContextFactory().CreateDbContext([]),
         ["Nuntius"] = () => new NuntiusDbContextFactory().CreateDbContext([]),
+        ["Aurora"] = () => new AuroraDbContextFactory().CreateDbContext([]),
         ["Sentinel"] = () => new SentinelDbContextFactory().CreateDbContext([]),
         ["Codex"] = () => new CodexDbContextFactory().CreateDbContext([]),
         ["Locus"] = () => new LocusDbContextFactory().CreateDbContext([]),

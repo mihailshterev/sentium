@@ -1,4 +1,5 @@
 using System.Reflection;
+using Sentium.Aurora;
 using Sentium.Codex;
 using Sentium.Identity;
 using Sentium.Locus;
@@ -27,6 +28,7 @@ public sealed class ModuleBoundaryTests
         typeof(IdentityModuleExtensions).Assembly,
         typeof(RegistryModuleExtensions).Assembly,
         typeof(NuntiusModuleExtensions).Assembly,
+        typeof(AuroraModuleExtensions).Assembly,
         typeof(SentinelModuleExtensions).Assembly,
         typeof(CodexModuleExtensions).Assembly,
         typeof(LocusModuleExtensions).Assembly,

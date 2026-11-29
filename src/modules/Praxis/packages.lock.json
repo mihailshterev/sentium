@@ -460,6 +460,15 @@
         "resolved": "10.0.13",
         "contentHash": "E4JC7KcY4j1yx9uy8tVsHlGThnwLdUWtUz6aLHCqbN/jbtwbwbZgnVEF9atUr/7ynFCbo8Rbij056Y9bWM9ALg=="
       },
+      "sentium.aurora": {
+        "type": "Project",
+        "dependencies": {
+          "Sentium.Core": "[1.0.0, )",
+          "Sentium.Identity": "[1.0.0, )",
+          "Sentium.Infrastructure": "[1.0.0, )",
+          "Sentium.Registry": "[1.0.0, )"
+        }
+      },
       "sentium.codex": {
         "type": "Project",
         "dependencies": {
@@ -520,6 +529,7 @@
       "sentium.nuntius": {
         "type": "Project",
         "dependencies": {
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )"
@@ -544,6 +554,7 @@
       "sentium.tempus": {
         "type": "Project",
         "dependencies": {
+          "Sentium.Aurora": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",

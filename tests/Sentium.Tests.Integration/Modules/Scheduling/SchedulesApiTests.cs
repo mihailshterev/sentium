@@ -93,7 +93,7 @@ public class SchedulesApiTests(MonolithWebApplicationFactory factory) : IClassFi
         var client = factory.CreateClient();
 
         var templates = await client.GetFromJsonAsync<List<ScheduleTemplate>>($"{Route}/templates", Ct);
-        Assert.Equal(["morning-briefing", "weekly-digest"], templates!.Select(t => t.Id));
+        Assert.Equal(["weekly-digest"], templates!.Select(t => t.Id));
 
         var tools = await client.GetAsync($"{Route}/pre-approvable-tools?kind=Agent&agentName=GeneralAssistant", Ct);
         Assert.Equal(HttpStatusCode.OK, tools.StatusCode);

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Sentium.Aurora.Contracts;
 using Sentium.Core.Constants;
 using Sentium.Identity.Contracts;
 using Sentium.Infrastructure.BackgroundWork;
@@ -19,6 +20,7 @@ using Sentium.Praxis.Features.Agents.ToolOverrides;
 using Sentium.Praxis.Features.Assistant;
 using Sentium.Praxis.Features.CodeExecution;
 using Sentium.Praxis.Features.Conversations;
+using Sentium.Praxis.Features.DailyBrief;
 using Sentium.Praxis.Features.Files;
 using Sentium.Praxis.Features.Learnings;
 using Sentium.Praxis.Features.Memories;
@@ -170,6 +172,8 @@ public static class PraxisModuleExtensions
 
         AddCodeExecution(services, configuration);
         AddSpeech(services, configuration);
+
+        services.AddScoped<IDailyBriefSource, WorkflowRunsBriefSource>();
 
         return builder;
     }
