@@ -124,9 +124,8 @@ internal sealed class OrchestrationController(
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public IActionResult CancelRun(string streamId)
     {
-        var signalled = currentUser.IsSovereign
-            ? executionRegistry.Cancel(streamId)
-            : currentUser.UserId is { } userId && executionRegistry.CancelOwned(streamId, userId);
+        var signalled = currentUser.UserId is { } userId
+            && (executionRegistry.CancelOwned(streamId, userId) || (currentUser.IsSovereign && executionRegistry.CancelUnowned(streamId)));
 
         if (logger.IsEnabled(LogLevel.Information))
         {
@@ -146,7 +145,7 @@ internal sealed class OrchestrationController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IResult StreamAgentExecution(string eventId)
     {
-        if (!currentUser.IsSovereign && (currentUser.UserId is not { } userId || !streamRelay.IsVisibleTo(eventId, userId)))
+        if (currentUser.UserId is not { } userId || !streamRelay.IsVisibleTo(eventId, userId))
         {
             return TypedResults.NotFound();
         }

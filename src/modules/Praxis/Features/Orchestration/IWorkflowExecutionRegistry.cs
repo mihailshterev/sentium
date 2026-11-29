@@ -28,5 +28,7 @@ internal interface IWorkflowExecutionRegistry
     /// </summary>
     bool CancelOwned(string streamId, Guid ownerId);
 
+    bool CancelUnowned(string streamId);
+
     IReadOnlyList<RunningWorkflow> Snapshot();
 }

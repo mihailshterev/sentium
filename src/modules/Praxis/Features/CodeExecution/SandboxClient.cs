@@ -168,8 +168,7 @@ internal sealed class SandboxClient(
                 })]
             }, ct);
 
-            // Sovereigns see every user's executions, so they hear about every one.
-            var audience = request.UserId is { } userId ? RealtimeAudience.User(userId, includeSovereigns: true) : RealtimeAudience.Sovereigns;
+            var audience = request.UserId is { } userId ? RealtimeAudience.User(userId) : RealtimeAudience.Sovereigns;
             realtime.Publish(new RealtimeEvent(RealtimeTopics.SandboxExecutions, audience));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

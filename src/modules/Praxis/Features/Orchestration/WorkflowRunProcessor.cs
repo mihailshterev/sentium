@@ -325,12 +325,9 @@ internal sealed class WorkflowRunProcessor(
         return trigger.WorkflowName is { Length: > 0 } workflowName ? $"Workflow: {workflowName}" : "Dynamic workflow";
     }
 
-    /// <summary>
-    /// Sovereigns see every user's run history, so they hear about every run.
-    /// </summary>
     private void PublishRunRecorded(Guid? userId)
     {
-        var audience = userId is { } owner ? RealtimeAudience.User(owner, includeSovereigns: true) : RealtimeAudience.Sovereigns;
+        var audience = userId is { } owner ? RealtimeAudience.User(owner) : RealtimeAudience.Sovereigns;
         realtime.Publish(new RealtimeEvent(RealtimeTopics.WorkflowRuns, audience));
     }
 

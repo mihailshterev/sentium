@@ -43,6 +43,15 @@ public sealed class ScopedCacheTests : IDisposable
     }
 
     [Fact]
+    public async Task Sovereigns_DoNotShareACopy()
+    {
+        await ReadAsync(Sovereign());
+        await ReadAsync(Sovereign());
+
+        Assert.Equal(2, _loads);
+    }
+
+    [Fact]
     public async Task InvalidateTag_FromAnotherScope_EvictsTheOwnersCopy()
     {
         await ReadAsync(User(Owner));

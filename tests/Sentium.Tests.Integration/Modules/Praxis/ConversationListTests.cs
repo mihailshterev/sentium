@@ -82,6 +82,22 @@ public sealed class ConversationListTests(MonolithWebApplicationFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/praxis/conversations/{id}/messages?before={detail!.Messages[0].Id}", Ct)).StatusCode);
     }
 
+    [Fact]
+    public async Task ASovereign_CannotListOrOpenAMembersConversation()
+    {
+        var (owner, ownerId) = NewMember();
+        using var sovereign = factory.CreateClient();
+        var id = await CreateAsync(owner, "Private");
+        await AddMessageAsync(ownerId, id, "mine");
+
+        Assert.DoesNotContain(id, await ListAsync(sovereign));
+        var found = await sovereign.GetFromJsonAsync<PagedResponse<ConversationSummary>>("/api/praxis/conversations?search=mine", Ct);
+        Assert.DoesNotContain(found!.Items, c => c.Id == id);
+        Assert.Equal(HttpStatusCode.NotFound, (await sovereign.GetAsync($"/api/praxis/conversations/{id}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await sovereign.DeleteAsync($"/api/praxis/conversations/{id}", Ct)).StatusCode);
+        Assert.Contains(id, await ListAsync(owner));
+    }
+
     private (HttpClient Client, Guid UserId) NewMember()
     {
         var userId = Guid.NewGuid();

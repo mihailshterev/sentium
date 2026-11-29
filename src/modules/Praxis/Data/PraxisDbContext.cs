@@ -104,7 +104,7 @@ internal sealed class PraxisDbContext : DbContext
                 .WithOne(m => m.Conversation)
                 .HasForeignKey(m => m.ConversationId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.HasQueryFilter(e => BypassUserScope || e.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId);
         });
 
         builder.Entity<Message>(entity =>
@@ -123,7 +123,7 @@ internal sealed class PraxisDbContext : DbContext
                 .WithMany(c => c.Messages)
                 .HasForeignKey(e => e.ConversationId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.HasQueryFilter(e => BypassUserScope || e.Conversation.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.Conversation.UserId == ScopeUserId);
         });
 
         builder.Entity<Workflow>(entity =>
@@ -172,7 +172,7 @@ internal sealed class PraxisDbContext : DbContext
                 .HasForeignKey(e => e.WorkflowId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.SetNull);
-            entity.HasQueryFilter(e => BypassUserScope || e.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId || (BypassUserScope && e.UserId == null));
         });
 
         builder.Entity<ProjectFile>(entity =>
@@ -192,7 +192,7 @@ internal sealed class PraxisDbContext : DbContext
                 .HasForeignKey(e => e.WorkspaceId)
                 .OnDelete(DeleteBehavior.SetNull)
                 .IsRequired(false);
-            entity.HasQueryFilter(e => BypassUserScope || e.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId);
         });
 
         builder.Entity<Workspace>(entity =>
@@ -203,7 +203,7 @@ internal sealed class PraxisDbContext : DbContext
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired();
             entity.HasIndex(e => new { e.UserId, e.Name }).IsUnique();
-            entity.HasQueryFilter(e => BypassUserScope || e.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId);
         });
 
         builder.Entity<AgentLearning>(entity =>
@@ -217,7 +217,7 @@ internal sealed class PraxisDbContext : DbContext
             entity.HasIndex(e => e.IsIngested);
             entity.HasIndex(e => e.UserId);
             entity.HasIndex(e => e.IsGlobal);
-            entity.HasQueryFilter(e => BypassUserScope || e.IsGlobal || e.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.IsGlobal || e.UserId == ScopeUserId || (BypassUserScope && e.UserId == null));
         });
 
         builder.Entity<UserMemory>(entity =>
@@ -276,7 +276,7 @@ internal sealed class PraxisDbContext : DbContext
 
             entity.HasIndex(e => e.ExecutedAt);
             entity.HasIndex(e => new { e.UserId, e.ExecutedAt });
-            entity.HasQueryFilter(e => BypassUserScope || e.UserId == ScopeUserId);
+            entity.HasQueryFilter(e => SystemScope || e.UserId == ScopeUserId || (BypassUserScope && e.UserId == null));
 
             entity.OwnsMany(e => e.FileContext, owned =>
             {
