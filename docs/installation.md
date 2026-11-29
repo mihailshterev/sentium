@@ -17,8 +17,46 @@ in [Aspire vs. Compose parity](#aspire-vs-compose-parity).
 
 ---
 
+## Quick install
+
+For a production install on one machine you only need **Docker** (Docker Desktop on Windows/macOS, Docker Engine
+24+ with Compose v2 on Linux). Run the installer: it is a single file.
+
+```bash
+# Linux, macOS, Git Bash
+curl -fsSL https://raw.githubusercontent.com/mihailshterev/sentium/main/install.sh | bash
+```
+
+```powershell
+# Windows PowerShell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/mihailshterev/sentium/main/install.ps1)))
+```
+
+From a checkout, run `bash install.sh` or `.\install.ps1` instead. The installer checks Docker, downloads the source
+(to `~/sentium`, or `--dir` / `-Dir`; pick a version with `--ref` / `-Ref`), and opens the **setup wizard** on
+http://127.0.0.1:8099. The wizard:
+
+1. checks the machine (Docker version, memory, disk, an NVIDIA GPU, busy ports);
+2. asks for the host name and ports, the chat model and GPU, voice and sandbox tool servers, and where backups go;
+3. writes `.env` with freshly generated secrets (existing secrets are always kept, and the previous file is saved
+   as `.env.bak-<time>`), including `COMPOSE_FILE`, so a plain `docker compose up -d` later keeps the same overlays;
+4. has the installer run `docker compose up -d --build` and shows each container, the model download and the log;
+5. checks the portal answers over HTTPS with the installation's own certificate, then offers that root certificate
+   (with its fingerprint) and a link to claim the installation.
+
+Opening the portal the first time leads to **Claim this installation**: the first account becomes the Sovereign and
+walks through a short welcome (profile, household, AI readiness, devices). Other members get a shorter one when they
+join; anyone can replay it from their profile.
+
+The wizard runs in its own short-lived container with no Docker access; the installer stops it when you press
+Finish. Run the installer again at any time to change the configuration. On a headless server, tunnel the wizard:
+`ssh -L 8099:127.0.0.1:8099 you@server`. Everything below describes the same stack in detail.
+
+---
+
 ## Table of contents
 
+- [Quick install](#quick-install)
 - [Choosing a method](#choosing-a-method)
 - [Method A - .NET Aspire](#method-a--net-aspire-recommended-for-development)
 - [Method B - Docker Compose](#method-b--docker-compose-self-hosted-deployment)
@@ -876,6 +914,21 @@ Provide the `internal-api-key` parameter via the dashboard prompt or `dotnet use
 [Method A, step 2](#2-provide-the-secret-parameter-first-run)).
 
 ### Docker Compose (Method B)
+
+**Other devices time out, but the portal works on the host itself (Windows).**
+When Docker Desktop first starts, Windows asks whether to allow `com.docker.backend` through the firewall; dismissing
+that prompt creates inbound **block** rules for it, and a block rule overrides any allow rule. In PowerShell as
+Administrator, check and disable them, then allow the two ports Sentium publishes on Private networks only:
+
+```powershell
+Get-NetFirewallApplicationFilter | Where-Object Program -match 'com.docker.backend' |
+  Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Block' } |
+  Disable-NetFirewallRule
+New-NetFirewallRule -DisplayName "Sentium HTTP/HTTPS" -Direction Inbound -Protocol TCP -LocalPort 80,443 -Action Allow -Profile Private
+```
+
+Make sure the network itself is set to Private. Test from the other device with
+`Test-NetConnection <hostname> -Port 443`; `ping` is blocked by Windows by default and proves nothing.
 
 **The build fails during `pnpm install` with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`.**
 Make sure you are on a current checkout - the frontend Dockerfiles must copy each package's

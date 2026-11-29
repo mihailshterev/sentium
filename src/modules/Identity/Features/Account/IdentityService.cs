@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Sentium.Core.Constants;
 using Sentium.Identity.Data;
 using Sentium.Identity.Entities;
+using Sentium.Identity.Features.Onboarding;
 using Sentium.Identity.Features.Security;
 using Sentium.Infrastructure.Extensions;
 using Sentium.Registry.Contracts;
@@ -15,6 +16,7 @@ internal sealed class IdentityService(
     SignInManager<ApplicationUser> signInManager,
     IdentityDbContext dbContext,
     ISettingsService settings,
+    IOnboardingService onboarding,
     ILogger<IdentityService> logger) : IIdentityService
 {
     private const long RegistrationLockKey = 0x4964_5265_6769_7374; // "IdRegist"
@@ -130,8 +132,8 @@ internal sealed class IdentityService(
         var user = new ApplicationUser
         {
             UserName = request.UserName.Trim(),
-            FirstName = string.Empty,
-            LastName = null
+            FirstName = request.FirstName?.Trim() ?? string.Empty,
+            LastName = string.IsNullOrWhiteSpace(request.LastName) ? null : request.LastName.Trim()
         };
 
         var result = await userManager.CreateAsync(user, request.Password);
@@ -149,6 +151,9 @@ internal sealed class IdentityService(
                 throw new InvalidOperationException($"Failed to assign role {role} to the new user: {string.Join(", ", roleResult.Errors.Select(e => e.Description))}");
             }
         }
+
+        onboarding.Begin(user, isFirstAccount ? OnboardingFlow.Sovereign : OnboardingFlow.Member);
+        await dbContext.SaveChangesAsync(ct);
 
         if (isFirstAccount)
         {

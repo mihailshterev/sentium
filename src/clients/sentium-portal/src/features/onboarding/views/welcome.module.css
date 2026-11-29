@@ -1,0 +1,46 @@
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(720px, 100%);
+  padding: var(--space-7) clamp(20px, 5vw, 56px);
+  border: 1px solid var(--mat-thick-border);
+  border-radius: var(--radius-xl);
+  background: var(--mat-thick-bg);
+  box-shadow: var(--mat-thick-shadow);
+  backdrop-filter: var(--mat-thick-filter);
+}
+
+/* Three bars; as many light up as the password is strong. */
+.meter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  max-width: 320px;
+}
+
+.meter span {
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--border-color);
+  transition: background-color 200ms ease;
+}
+
+.meter[data-strength="weak"] span:nth-child(-n + 1) {
+  background: var(--danger);
+}
+
+.meter[data-strength="fair"] span:nth-child(-n + 2) {
+  background: var(--warning);
+}
+
+.meter[data-strength="strong"] span {
+  background: var(--success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter span {
+    transition: none;
+  }
+}

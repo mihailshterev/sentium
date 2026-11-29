@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\src\modules\Vigil\Sentium.Vigil.csproj" />
     <ProjectReference Include="..\..\src\hosts\Sentium.Backup\Sentium.Backup.csproj" />
     <ProjectReference Include="..\..\src\hosts\Sentium.Sandbox\Sentium.Sandbox.csproj" />
+    <ProjectReference Include="..\..\src\hosts\Sentium.Setup\Sentium.Setup.csproj" />
   </ItemGroup>
 
 </Project>

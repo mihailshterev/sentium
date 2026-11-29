@@ -5,6 +5,9 @@
 	# Inside the container there is no trust store worth installing the root into; devices install it by hand.
 	skip_install_trust
 
+	# The http:// site below does the redirecting itself, so it can serve the root certificate over plain HTTP too.
+	auto_https disable_redirects
+
 	pki {
 		ca local {
 			name "Sentium Local CA"
@@ -14,6 +17,27 @@
 	servers {
 		# Only TCP 443 is published, so don't advertise HTTP/3 (UDP) to browsers.
 		protocols h1 h2
+	}
+}
+
+# The root certificate of this installation's CA (public by nature), for devices to download and trust. The welcome
+# flow links to it and shows its fingerprint to compare on the device.
+(root-ca) {
+	handle /sentium-root-ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition "attachment; filename=\"sentium-root-ca.crt\""
+		file_server
+	}
+}
+
+# Plain HTTP: a device that does not trust the CA yet can still fetch it here; everything else goes to HTTPS.
+http:// {
+	import root-ca
+
+	handle {
+		redir https://{host}{uri} 308
 	}
 }
 
@@ -28,9 +52,13 @@
 	@health path /health /alive
 	respond @health 404
 
-	reverse_proxy sentium-web:8080 {
-		# Server-sent event streams (assistant, orchestration, Vigil, notifications) must reach the browser
-		# chunk by chunk, never buffered.
-		flush_interval -1
+	import root-ca
+
+	handle {
+		reverse_proxy sentium-web:8080 {
+			# Server-sent event streams (assistant, orchestration, Vigil, notifications) must reach the browser
+			# chunk by chunk, never buffered.
+			flush_interval -1
+		}
 	}
 }

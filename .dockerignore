@@ -29,3 +29,6 @@ certs/
 
 # Backup archives (the Compose default destination)
 backups/
+
+# The setup wizard's exchange folder with the installer script (logs, status, the CA certificate)
+.setup/

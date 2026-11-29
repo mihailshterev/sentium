@@ -1,4 +1,5 @@
 import { useNotifications } from "@/features/notifications/hooks/useInbox";
+import { skippedSetupSteps, useOnboardingState, type OnboardingState } from "@/features/onboarding";
 import type { Notification } from "@/features/notifications/types/notification";
 import { useSentinelStats } from "@/features/sentinel/hooks/useSentinelAudit";
 import type { AuditStats } from "@/features/sentinel/types/sentinel";
@@ -30,6 +31,7 @@ export interface AttentionInputs {
   stats?: AuditStats | null;
   runs: WorkflowRun[];
   notifications: Notification[];
+  onboarding?: OnboardingState;
 }
 
 /** Host memory or disk use at or above this share of capacity needs attention. */
@@ -50,8 +52,21 @@ export function collectAttention({
   stats,
   runs,
   notifications,
+  onboarding,
 }: AttentionInputs): AttentionItem[] {
   const items: AttentionItem[] = [];
+
+  const skipped = skippedSetupSteps(onboarding);
+  if (skipped.length > 0) {
+    items.push({
+      id: "onboarding:skipped",
+      tone: "warning",
+      source: "Setup",
+      title: `Finish setting up Sentium: ${skipped.length} step${skipped.length === 1 ? "" : "s"} skipped`,
+      detail: "Pick up where you left off in the welcome flow.",
+      to: `/onboarding/${skipped[0]}`,
+    });
+  }
 
   for (const service of services.filter((s) => s.status === "Degraded" || s.status === "Unhealthy")) {
     items.push({
@@ -148,9 +163,10 @@ export function useAttention() {
   const { stats, isLoading: statsLoading } = useSentinelStats();
   const { runs, isLoading: runsLoading } = useWorkflowRuns(RECENT_RUNS);
   const { notifications, isLoading: notificationsLoading } = useNotifications(true, UNREAD_NOTIFICATIONS);
+  const { data: onboarding } = useOnboardingState();
 
   return {
-    items: collectAttention({ services, incidents, metrics, stats, runs, notifications }),
+    items: collectAttention({ services, incidents, metrics, stats, runs, notifications, onboarding }),
     isLoading:
       servicesLoading || incidentsLoading || metricsLoading || statsLoading || runsLoading || notificationsLoading,
   };

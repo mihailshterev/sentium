@@ -1,10 +1,23 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
 import { AuthForm } from "./auth-form";
 
 afterEach(() => vi.unstubAllGlobals());
 
-const respond = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body });
+const respond = (body: unknown, status = 200) => ({
+  ok: status < 400,
+  status,
+  headers: new Headers({ "Content-Type": "application/json" }),
+  json: async () => body,
+});
+
+const renderForm = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <AuthForm />
+    </QueryClientProvider>,
+  );
 
 const serverWith = (registration: { open: boolean; bootstrap: boolean }) =>
   vi.fn((url: string) =>
@@ -15,7 +28,7 @@ it("offers only sign-in while registration is closed", async () => {
   const fetchMock = serverWith({ open: false, bootstrap: false });
   vi.stubGlobal("fetch", fetchMock);
 
-  render(<AuthForm />);
+  renderForm();
 
   await waitFor(() => expect(fetchMock).toHaveBeenCalled());
   expect(screen.queryByRole("button", { name: "Register" })).toBeNull();
@@ -25,7 +38,7 @@ it("offers only sign-in while registration is closed", async () => {
 it("explains that the first account becomes the Sovereign", async () => {
   vi.stubGlobal("fetch", serverWith({ open: true, bootstrap: true }));
 
-  render(<AuthForm />);
+  renderForm();
 
   expect(await screen.findByText(/first account you register becomes the Sovereign/)).toBeTruthy();
 });
@@ -38,7 +51,7 @@ it("submits typed values after switching to register mode", async () => {
     writable: true,
   });
 
-  render(<AuthForm />);
+  renderForm();
   fireEvent.click(await screen.findByRole("button", { name: "Register" }));
   fireEvent.change(document.getElementById("userName")!, { target: { value: "alice" } });
   fireEvent.change(document.getElementById("password")!, { target: { value: "abcdefghijklmn" } });

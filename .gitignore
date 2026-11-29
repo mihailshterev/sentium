@@ -13,6 +13,7 @@
 
 # Ignore compiled frontend assets inside Sentium.Web's wwwroot
 src/hosts/Sentium.Web/wwwroot/
+src/hosts/Sentium.Setup/wwwroot/
 
 # Docker Compose local artifacts
 /certs
@@ -449,3 +450,7 @@ FodyWeavers.xsd
 
 # Load test output (load/README.md)
 /load/results/
+
+# Setup wizard exchange folder and the .env backups it keeps
+/.setup/
+/.env.bak-*

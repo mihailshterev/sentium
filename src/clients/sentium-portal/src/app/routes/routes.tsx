@@ -33,15 +33,27 @@ import { SandboxView as Sandbox } from "../../features/sandbox";
 import { SandboxRunDetailView as SandboxRunDetail } from "../../features/sandbox/views/sandbox-run-detail-view";
 import { SchedulerView as Scheduler } from "../../features/scheduler";
 import { LoginView as Login } from "../../features/auth";
+import { OnboardingGate, OnboardingView as Onboarding, WelcomeView as Welcome } from "../../features/onboarding";
 import { SemanticMapPage as SemanticMap } from "./semantic-map-page";
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <Login /> },
+  { path: "/welcome", element: <Welcome /> },
+  {
+    path: "/onboarding/:step?",
+    element: (
+      <ProtectedRoute>
+        <Onboarding />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/",
     element: (
       <ProtectedRoute>
-        <Layout />
+        <OnboardingGate>
+          <Layout />
+        </OnboardingGate>
       </ProtectedRoute>
     ),
     children: [

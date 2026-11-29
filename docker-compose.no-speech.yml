@@ -1,0 +1,17 @@
+# Runs Sentium without its optional speech containers (push-to-talk and spoken replies). The setup wizard adds this
+# file to COMPOSE_FILE in .env when Voice is switched off; by hand:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.no-speech.yml up -d
+#
+# A profile nobody activates keeps whisper and tts (a ~5 GB image) from being pulled or started, and empty endpoints
+# tell sentium-web that speech is off, so the portal hides its voice controls and Vigil does not probe them.
+
+services:
+  whisper:
+    profiles: ["speech"]
+  tts:
+    profiles: ["speech"]
+  sentium-web:
+    environment:
+      Speech__TranscriptionEndpoint: ""
+      Speech__SynthesisEndpoint: ""

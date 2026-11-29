@@ -53,6 +53,7 @@ It is built on **.NET 10** as a modular monolith orchestrated by **Aspire**, wit
 | **Knowledge map**                        | An interactive, animated visualization of the vector store and semantic search traversal.                                                                                                                                                                                                                            |
 | **Centralized configuration (Registry)** | Per-user and global runtime settings with a two-tier cache and in-process invalidation.                                                                                                                                                                                                                              |
 | **Identity & access**                    | ASP.NET Core Identity with cookie-based session authentication, a two-tier role model (Member / Sovereign), and per-user data isolation.                                                                                                                                                                             |
+| **Guided setup**                         | A one-file installer opens a local setup wizard that configures and starts the whole stack; the first visit claims the installation and walks each person through a resumable welcome (profile, household, AI readiness, devices).                                                                                   |
 
 ---
 
@@ -191,19 +192,47 @@ Modules reference each other only through `Contracts`; a unit test (`ModuleBound
 
 ## Getting started
 
-> **Full installation guide:** [docs/installation.md](docs/installation.md) covers all three
-> ways to run Sentium - **.NET Aspire** (recommended for development), **Docker Compose**
-> (self-hosted deployment), and **front-end only** - with prerequisites, configuration reference,
-> GPU acceleration, platform notes, and troubleshooting. The quick paths below get you started.
+> **Full installation guide:** [docs/installation.md](docs/installation.md) covers every way to
+> run Sentium - the **installer** (self-hosted, one file), **.NET Aspire** (recommended for
+> development), **Docker Compose** by hand, and **front-end only** - with prerequisites,
+> configuration reference, GPU acceleration, platform notes, and troubleshooting. The quick paths
+> below get you started.
 
-### Prerequisites
+### Install on your own machine (one file)
+
+All you need is **Docker** (Docker Desktop on Windows/macOS, Docker Engine 24+ with Compose v2 on Linux). Run the installer:
+
+```bash
+# Linux, macOS, Git Bash
+curl -fsSL https://raw.githubusercontent.com/mihailshterev/sentium/main/install.sh | bash
+```
+
+```powershell
+# Windows PowerShell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/mihailshterev/sentium/main/install.ps1)))
+```
+
+From a checkout, run `bash install.sh` or `.\install.ps1`. The installer downloads the source and opens a **setup wizard** on `http://127.0.0.1:8099` that:
+
+1. checks the machine (Docker, memory, disk, an NVIDIA GPU, busy ports);
+2. asks for the host name and ports, the chat model and GPU, voice, sandbox tool servers and backups;
+3. writes `.env` with generated secrets (existing ones are always kept) and builds and starts the stack, showing each container, the model download and the log;
+4. confirms the portal answers over HTTPS and hands you the installation's root certificate to trust on each device.
+
+Then open the portal and **claim the installation**: the first account becomes the **Sovereign** and is guided through a short welcome (profile, household, AI readiness, devices). Members who join later get their own shorter welcome; anyone can replay it from their profile. Run the installer again at any time to change the configuration.
+
+The wizard runs in its own short-lived container without access to Docker; the installer stops it when you finish. See [Quick install](docs/installation.md#quick-install) for details, and [LAN access](docs/installation.md#lan-access-https-on-every-device) for reaching it from other devices.
+
+### Develop with Aspire
+
+#### Prerequisites
 
 - **.NET 10 SDK**
 - **pnpm** (12.x) - one workspace at the repo root (`pnpm-workspace.yaml` holds every JS dependency version, the supply-chain settings and the single lockfile)
 - **Docker** - required for the code-execution sandbox, Testcontainers, and the Aspire-managed infrastructure containers
 - An NVIDIA GPU is recommended for usable local-LLM latency (the AppHost runs the CUDA build of llama-server by default; set `Llm:UseGpu=false` for CPU), but not strictly required
 
-### Run the whole system
+#### Run the whole system
 
 The Aspire AppHost is the single entry point. It starts Sentium.Web, the Sandbox, the portal, and every infrastructure dependency (PostgreSQL with pgvector, the llama.cpp inference servers, SeaweedFS object storage), and downloads and checksum-verifies the default models on first run.
 
@@ -211,13 +240,13 @@ The Aspire AppHost is the single entry point. It starts Sentium.Web, the Sandbox
 dotnet run --project src/aspire/Sentium.AppHost/Sentium.AppHost.csproj
 ```
 
-Then open the **Aspire dashboard** (the URL is printed on startup) to see every resource, its logs, and its endpoints. The **portal** is at `http://localhost:5173`; it sends you to its own `/login` page. On a fresh installation the first account you register becomes the **Sovereign**; after that, registration is closed until a Sovereign opens it under **Settings → Access**.
+Then open the **Aspire dashboard** (the URL is printed on startup) to see every resource, its logs, and its endpoints. The **portal** is at `http://localhost:5173`. On a fresh installation it opens **Claim this installation**: that first account becomes the **Sovereign** and goes through the welcome flow. After that, registration is closed until a Sovereign opens it under **Settings → Access**.
 
 > First start takes a while: Docker images and about 5 GB of model files are downloaded. Subsequent starts reuse the persisted data volumes (the models volume `sentium-llm-models` is shared with Docker Compose).
 
-### Run with Docker Compose
+### Run with Docker Compose by hand
 
-If you'd rather self-host the whole platform with plain Docker (no .NET SDK on the host), a complete [`docker-compose.yml`](docker-compose.yml) builds the Sentium.Web, Sandbox and portal images and starts all infrastructure. It wires them together with the same connection strings and service-discovery keys that Aspire injects.
+The installer above does this for you. To do it by hand: a complete [`docker-compose.yml`](docker-compose.yml) builds the Sentium.Web, Sandbox and portal images and starts all infrastructure, with no .NET SDK on the host. It wires them together with the same connection strings and service-discovery keys that Aspire injects.
 
 **Prerequisites:** Docker with the Compose plugin.
 
@@ -246,7 +275,8 @@ Sentium.Web applies every module's EF Core migrations automatically on first sta
 - **No third-party requests.** The portal bundles its fonts and is served with a Content-Security-Policy that allows only its own origin, so it works with the host offline.
 - **Away from home.** Sentium is not meant to face the internet. For remote access, use a VPN into your home network (WireGuard or Tailscale, for example).
 - **Code sandbox.** The Sandbox mounts the host Docker socket and a job directory that must share an identical path on host and container (`SANDBOX_JOBS_DIR`). This works on Linux/macOS and the WSL2 backend; Windows users should point it at a path inside WSL2.
-- **GPU.** Local inference is slow on CPU. Add the GPU override (requires the NVIDIA Container Toolkit): `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build`.
+- **GPU.** Local inference is slow on CPU. Add the GPU override (requires the NVIDIA Container Toolkit): `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build`. To keep overlays on for every later `docker compose` command, list them in `COMPOSE_FILE` in `.env` (see `.env.example`); the installer writes it for you. `docker-compose.no-speech.yml` leaves out the optional speech containers.
+- **Windows firewall.** If other devices time out while the portal works on the host, Windows may have created inbound **block** rules for Docker Desktop's `com.docker.backend` when its "Allow access?" prompt was dismissed. A block rule overrides any allow rule; disable it and allow TCP 80/443 on Private networks.
 
 > The Aspire AppHost remains the recommended path for day-to-day development (richer dashboard, hot reload, `localhost` with the .NET dev certificate). Docker Compose targets self-hosted deployment.
 
@@ -351,6 +381,8 @@ src/
   hosts/
     Sentium.Web/                   # the modular monolith host (API, session, portal static files)
     Sentium.Sandbox/               # isolated, stateless code-execution service
+    Sentium.Backup/                # nightly backups and restore (Compose sidecar)
+    Sentium.Setup/                 # the installer's setup wizard (short-lived, install time only)
     Sentium.E2ESeed/               # baseline data for the Playwright suite (Testing environment only)
   modules/
     Codex/                         # RAG and the knowledge base
@@ -367,7 +399,7 @@ src/
     Tempus/                        # year timeline (tasks, notes, agent proposals)
     Vigil/                         # health monitoring
   clients/
-    sentium-portal/                # React app (including the login page)
+    sentium-portal/                # React app (login, welcome flow) and the setup wizard's UI (src/setup)
     sentium-satelles/              # Satelles desktop app (Tauri 2 + Rust)
   shared/                          # Sentium.Core (constants, results), infrastructure, service defaults
 tests/
@@ -375,7 +407,10 @@ tests/
   Sentium.Tests.Integration/
   Sentium.Tests.AppHost/
 e2e/                               # Playwright end-to-end suite
-docs/                              # architecture docs & diagrams
+docs/                              # installation guide, architecture docs & diagrams
+infra/                             # Caddy, llama.cpp models, Postgres init, backup and setup-wizard Compose files
+install.sh, install.ps1            # the one-file installers
+docker-compose*.yml                # the Compose stack and its GPU / no-speech overlays
 ```
 
 ---

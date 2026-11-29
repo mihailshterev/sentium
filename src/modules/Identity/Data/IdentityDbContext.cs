@@ -14,8 +14,11 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
     public const string Schema = "identity";
 
     private const int Sha256HexLength = 64;
+    private const int FlowNameMax = 32;
 
     public DbSet<Device> Devices => Set<Device>();
+
+    public DbSet<OnboardingProgress> OnboardingProgress => Set<OnboardingProgress>();
 
     public DbSet<DevicePairingCode> DevicePairingCodes => Set<DevicePairingCode>();
 
@@ -45,6 +48,15 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             b.HasIndex(d => d.TokenHash).IsUnique();
             b.HasIndex(d => d.OwnerUserId);
             b.HasOne(d => d.Owner).WithMany().HasForeignKey(d => d.OwnerUserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<OnboardingProgress>(b =>
+        {
+            b.ToTable("OnboardingProgress");
+            b.HasKey(p => p.UserId);
+            b.Property(p => p.Flow).HasConversion<string>().HasMaxLength(FlowNameMax);
+            b.Property(p => p.Version).IsRowVersion();
+            b.HasOne(p => p.User).WithOne().HasForeignKey<OnboardingProgress>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<DevicePairingCode>(b =>
