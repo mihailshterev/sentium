@@ -1,11 +1,11 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Sentium.Praxis.Contracts;
 using Sentium.Praxis.Data;
 using Sentium.Praxis.Entities;
 using Sentium.Praxis.Features.Conversations;
 using Sentium.Praxis.Features.Files;
 using Sentium.Praxis.Features.Storage;
-using Sentium.Praxis.Features.Tools;
 
 namespace Sentium.Praxis.Features.Workspaces;
 

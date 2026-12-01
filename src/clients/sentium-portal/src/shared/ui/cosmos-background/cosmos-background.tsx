@@ -5,6 +5,8 @@ import styles from "./cosmos-background.module.css";
 
 /** Fraction of CSS pixels rendered by the shader; haze is soft and stars tolerate the upscale. */
 const RENDER_SCALE = 0.5;
+/** The haze drifts slowly, so a low frame rate looks the same and keeps the GPU mostly idle. */
+const FPS = 10;
 
 /** Celestial chart drawn above the field: rings, crosshair and a dashed transfer orbit. */
 function Chart() {
@@ -87,8 +89,9 @@ export function CosmosBackground({ paused = false, calm = false }: CosmosBackgro
     const runner = startShader(canvas, {
       fragment: FRAGMENT_SHADER,
       scale: RENDER_SCALE,
-      fps: 24,
+      fps: FPS,
       startTime: 40,
+      pauseOnBlur: true,
       setup: (gl, uniform) => {
         gl.uniform3fv(uniform("uBase"), readCssColor("--field-base", dark));
         gl.uniform3fv(uniform("uHazeA"), readCssColor("--field-1", dark));

@@ -70,18 +70,18 @@ internal sealed class SkillsController(
     {
         if (file is null || file.Length == 0)
         {
-            return BadRequest("No file provided.");
+            return Problem(detail: "No file provided.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var extension = Path.GetExtension(file.FileName);
         if (!extension.Equals(".md", StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest("Only .md (Markdown) files are supported for upload.");
+            return Problem(detail: "Only .md (Markdown) files are supported for upload.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         if (file.Length > MaxUploadBytes)
         {
-            return BadRequest("File exceeds the 500 KB limit.");
+            return Problem(detail: "File exceeds the 500 KB limit.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         using var reader = new StreamReader(file.OpenReadStream());

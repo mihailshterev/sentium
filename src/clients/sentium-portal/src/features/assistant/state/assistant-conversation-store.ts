@@ -1,5 +1,5 @@
 import { createStore } from "@/shared/state/create-store";
-import type { ConversationMessage, MessageAttachment } from "@/features/assistant/types/assistant";
+import type { ConversationDetail, ConversationMessage, MessageAttachment } from "@/features/assistant/types/assistant";
 import { DEFAULT_ASSISTANT_MODEL } from "@/shared/utils/constants";
 import {
   approveToolCall,
@@ -177,6 +177,11 @@ interface ConversationState {
   conversationTitles: Record<string, string>;
 
   setActiveConversation: (id: string | null, messages: ConversationMessage[], model: string) => void;
+  /**
+   * Loads conversation `id` and shows it. Resolves with what was loaded, or `null` when another conversation was opened
+   * or shown in the meantime; rejects when it cannot be loaded and is still the one wanted.
+   */
+  openConversation: (id: string) => Promise<ConversationDetail | null>;
   /** Puts older messages above the loaded ones, if that conversation is still the active one. */
   prependMessages: (conversationId: string, earlier: ConversationMessage[]) => void;
   appendMessage: (message: ConversationMessage) => void;
@@ -205,6 +210,8 @@ export const createConversationStore = (options: CreateConversationStoreOptions 
   const storage = turnStorage(options.resumeKey);
   let active: ActiveTurn | null = null;
   let generation = 0;
+  /** Bumped by every open, so a slow load never replaces a conversation opened after it. */
+  let openGeneration = 0;
   let parked: ParkedThread | null = null;
 
   return createStore<ConversationState>((set, get) => {
@@ -454,6 +461,8 @@ export const createConversationStore = (options: CreateConversationStoreOptions 
       conversationTitles: {},
 
       setActiveConversation: (id, messages, model) => {
+        // Whatever is shown now wins over a load still in flight.
+        openGeneration++;
         parkIfLeavingStream(id);
         set({
           activeConversationId: id,
@@ -463,6 +472,26 @@ export const createConversationStore = (options: CreateConversationStoreOptions 
         if (id) {
           resumeStoredTurn(id);
         }
+      },
+
+      openConversation: async (id) => {
+        const mine = ++openGeneration;
+        let data: ConversationDetail;
+        try {
+          // Always load, even the conversation whose turn is streaming: setActiveConversation swaps in its live copy.
+          data = await fetchConversation(id);
+        } catch (err) {
+          // A load that was superseded fails quietly: its caller has moved on.
+          if (mine !== openGeneration) {
+            return null;
+          }
+          throw err;
+        }
+        if (mine !== openGeneration) {
+          return null;
+        }
+        get().setActiveConversation(id, (data.messages ?? []).map(messageFromDto), data.model);
+        return data;
       },
 
       prependMessages: (conversationId, earlier) =>

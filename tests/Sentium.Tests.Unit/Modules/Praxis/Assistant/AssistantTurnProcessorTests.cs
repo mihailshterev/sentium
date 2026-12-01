@@ -18,7 +18,7 @@ public sealed class AssistantTurnProcessorTests : IAsyncDisposable
 {
     private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(15);
 
-    private readonly AssistantTurnRegistry _registry = new();
+    private readonly AssistantTurnRegistry _registry = new(Options.Create(new AssistantOptions()));
     private readonly AssistantTurnQueue _queue;
     private readonly StreamRelay _relay = new(Options.Create(new StreamingOptions { TextCoalesceWindow = TimeSpan.Zero }), NullLogger<StreamRelay>.Instance);
     private readonly ServiceProvider _services;

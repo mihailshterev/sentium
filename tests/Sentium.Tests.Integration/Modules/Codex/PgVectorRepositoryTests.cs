@@ -69,7 +69,8 @@ public sealed class PgVectorRepositoryTests(MonolithWebApplicationFactory factor
 
             Assert.Equivalent(new string[] { "shared", "alice" }, await Visible(new KnowledgeScopeFilter(alice)));
             Assert.Equivalent(new string[] { "shared" }, await Visible(new KnowledgeScopeFilter(null)));
-            Assert.Equivalent(new string[] { "shared", "alice", "bob" }, await Visible(null));
+            Assert.Equivalent(new string[] { "shared" }, await Visible(null));
+            Assert.Equivalent(new string[] { "shared", "alice", "bob" }, await Visible(KnowledgeScopeFilter.AllUsers));
 
             var page = await repo.GetPageAsync(collection, scope: new KnowledgeScopeFilter(bob), ct: Ct);
             Assert.Equivalent(new string[] { "shared", "bob" }, page.Select(c => c.Content));
@@ -126,7 +127,8 @@ public sealed class PgVectorRepositoryTests(MonolithWebApplicationFactory factor
                 UserId = original.UserId
             }, Basis(1), Ct);
 
-            var hit = Assert.Single(await repo.SearchAsync(collection, Basis(1), topK: 5, ct: Ct));
+            // A user-scoped chunk is read back by its owner: without a filter, a search sees shared entries only.
+            var hit = Assert.Single(await repo.SearchAsync(collection, Basis(1), topK: 5, scope: new KnowledgeScopeFilter(userId), ct: Ct));
             Assert.Equal(1f, hit.Score, tolerance: 0.0001f);
             Assert.Equal(original.Id, hit.Chunk.Id);
             Assert.Equal("v2", hit.Chunk.Content);

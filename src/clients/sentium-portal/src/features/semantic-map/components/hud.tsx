@@ -15,7 +15,9 @@ import {
   ChevronRight,
   Info,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import styles from "../semantic-map.module.css";
+import { knowledgeMapQueries } from "../api/semantic-map.queries";
 import type { GraphNode, VisualizationMode } from "../engine";
 import { COLLECTION_COLORS, getCollectionTheme } from "../engine";
 import type { KnowledgeMapSearchResult } from "@/features/semantic-map/types/knowledge-map";
@@ -304,10 +306,18 @@ export function ResultsPanel({ results, onClose, onSelectResult }: ResultsPanelP
 
 interface DetailPanelProps {
   node: GraphNode | null;
+  /** Sample nodes exist only in the browser: their preview is all the text there is. */
+  isDemo: boolean;
   onClose: () => void;
 }
 
-export function DetailPanel({ node, onClose }: DetailPanelProps) {
+/** The node list carries previews only; the full text of the opened node is fetched on demand. */
+function NodeContent({ node, isDemo }: { node: GraphNode; isDemo: boolean }) {
+  const { data } = useQuery({ ...knowledgeMapQueries.content(node.collection, node.id), enabled: !isDemo });
+  return <p className={styles.detailContent}>{data?.fullContent ?? node.content}</p>;
+}
+
+export function DetailPanel({ node, isDemo, onClose }: DetailPanelProps) {
   return (
     <Presence>
       {node && (
@@ -346,7 +356,7 @@ export function DetailPanel({ node, onClose }: DetailPanelProps) {
             </div>
           )}
 
-          <p className={styles.detailContent}>{node.fullContent}</p>
+          <NodeContent node={node} isDemo={isDemo} />
 
           {Object.keys(node.metadata).length > 0 && (
             <div className={styles.detailMeta2}>

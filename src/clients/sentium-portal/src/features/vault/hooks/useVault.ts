@@ -2,16 +2,17 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { forgetVault } from "@/features/vault/api/vault.service";
 import { vaultKeys, vaultQueries } from "@/features/vault/api/vault.queries";
 import type { VaultNotesFilter } from "@/features/vault/types/vault";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 
 const VAULT_KEYS = [vaultKeys.all] as const;
 
 /** Notes keep arriving from Satelles while the page is open; every sync step is reported as it lands. */
 export function useVaultSummary() {
+  const fallbackPoll = useFallbackPollInterval();
   useRealtimeInvalidate(REALTIME_TOPICS.vault, VAULT_KEYS);
   return useQuery({
     ...vaultQueries.summary(),
-    refetchInterval: REALTIME_FALLBACK_POLL_MS,
+    refetchInterval: fallbackPoll,
   });
 }
 

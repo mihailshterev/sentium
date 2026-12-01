@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as skillsService from "./skills.service";
 import { client } from "@/shared/api/client";
 
@@ -6,19 +6,12 @@ vi.mock("@/shared/api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/api/client")>();
   return {
     ...actual,
-    client: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+    client: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), postForm: vi.fn() },
   };
 });
 
-const okResponse = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
-
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal("fetch", vi.fn());
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 describe("skills.service", () => {
@@ -37,14 +30,12 @@ describe("skills.service", () => {
     expect(client.delete).toHaveBeenCalledWith("/praxis/skills/s1");
   });
 
-  it("uploadSkillFile redirects to login on 401", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({}) } as unknown as Response);
-    await expect(skillsService.uploadSkillFile(new File(["x"], "s.md"))).rejects.toThrow("Session expired.");
-    expect(window.location.href).toContain("/login?returnUrl=");
-  });
-
-  it("uploadSkillFile returns the created skill on success", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(okResponse({ id: "s1" }));
-    expect(await skillsService.uploadSkillFile(new File(["x"], "s.md"))).toEqual({ id: "s1" });
+  it("uploadSkillFile posts the file as a form", async () => {
+    vi.mocked(client.postForm).mockResolvedValueOnce({ id: "s1" } as never);
+    const file = new File(["x"], "s.md");
+    expect(await skillsService.uploadSkillFile(file)).toEqual({ id: "s1" });
+    const [endpoint, form] = vi.mocked(client.postForm).mock.calls[0];
+    expect(endpoint).toBe("/praxis/skills/upload");
+    expect((form as FormData).get("file")).toBe(file);
   });
 });

@@ -12,7 +12,6 @@
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.JavaScript" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
-    <PackageReference Include="Aspire.Hosting.Docker" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" IsAspireProjectResource="false" />

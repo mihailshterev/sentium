@@ -8,12 +8,11 @@ using Sentium.Core.Constants;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddDockerComposeEnvironment("env");
-
 var internalApiKey = builder.AddParameter("internal-api-key", secret: true);
 
 var postgres = builder.AddPostgres(ResourceNames.Postgres)
-    .WithImage("pgvector/pgvector", "pg18-trixie");
+    .WithImage(PostgresConfig.Image, PostgresConfig.Tag)
+    .WithImageSHA256(PostgresConfig.Digest);
 
 postgres.WithVolume(VolumeNameGenerator.Generate(postgres, "data"), "/var/lib/postgresql");
 

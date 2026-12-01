@@ -1,5 +1,6 @@
 using Sentium.Aurora.Entities;
 using Sentium.Identity.Contracts;
+using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Security;
 
 namespace Sentium.Aurora.Features.Briefs;
@@ -77,6 +78,8 @@ internal sealed class DailyBriefWorker(
 
     private async Task SweepUserAsync(Guid userId, CancellationToken ct)
     {
+        // A scheduled brief nobody is waiting for; one asked for on the Home page keeps interactive priority.
+        using var priority = InferencePriority.Background();
         try
         {
             await using var scope = CreateUserScope(userId);

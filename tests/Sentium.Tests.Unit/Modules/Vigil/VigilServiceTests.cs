@@ -80,4 +80,22 @@ public sealed class VigilServiceTests
 
         Assert.NotSame(second, first);
     }
+
+    [Fact]
+    public void GetMetrics_CpuPercent_StaysAPercentage_AcrossConsecutiveReadings()
+    {
+        var first = _service.GetMetrics().Cpu.ProcessCpuPercent;
+        var second = _service.GetMetrics().Cpu.ProcessCpuPercent;
+
+        Assert.InRange(first, 0, 100);
+        Assert.InRange(second, 0, 100);
+    }
+
+    [Fact]
+    public void GetMetrics_Memory_UsedAndAvailableAddUpToTheTotal()
+    {
+        var memory = _service.GetMetrics().Memory;
+
+        Assert.InRange(memory.UsedMb + memory.AvailableMb, memory.TotalMb * 0.99, memory.TotalMb * 1.01);
+    }
 }

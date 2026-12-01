@@ -1,3 +1,4 @@
+using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Security;
 
 namespace Sentium.Praxis.Features.Learnings;
@@ -33,6 +34,7 @@ internal sealed class LearningIngestionRetryWorker(
 
     private async Task RetryAsync(CancellationToken ct)
     {
+        using var priority = InferencePriority.Background();
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();

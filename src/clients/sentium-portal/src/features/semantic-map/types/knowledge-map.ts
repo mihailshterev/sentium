@@ -1,7 +1,7 @@
+/** A chunk as a graph node: `content` is a preview; the full text is fetched for the node that is opened. */
 export interface KnowledgeMapNode {
   id: string;
   content: string;
-  fullContent: string;
   source: string;
   sourceType: string;
   collection: string;
@@ -13,6 +13,11 @@ export interface KnowledgeMapResponse {
   nodes: KnowledgeMapNode[];
   totalNodes: number;
   collections: string[];
+}
+
+export interface KnowledgeMapNodeContent {
+  id: string;
+  fullContent: string;
 }
 
 export interface KnowledgeMapSearchResult {

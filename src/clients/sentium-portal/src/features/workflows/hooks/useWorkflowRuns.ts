@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { renameWorkflowRun } from "@/features/workflows/api/workflows.service";
 import { workflowQueries, workflowRunKeys } from "@/features/workflows/api/workflows.queries";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 
 const RUN_QUERY_KEYS = [workflowRunKeys.all] as const;
 
@@ -11,10 +11,11 @@ export function useLiveWorkflowRuns() {
 }
 
 export function useWorkflowRuns(count = 15) {
+  const fallbackPoll = useFallbackPollInterval();
   useLiveWorkflowRuns();
   const { data, isLoading } = useQuery({
     ...workflowQueries.recentRuns(count),
-    refetchInterval: REALTIME_FALLBACK_POLL_MS,
+    refetchInterval: fallbackPoll,
   });
 
   return {

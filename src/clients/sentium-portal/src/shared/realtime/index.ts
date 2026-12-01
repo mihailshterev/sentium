@@ -9,6 +9,12 @@ export {
   type RealtimeMessage,
   type RealtimeStatus,
 } from "./realtime-client";
-export { useRealtimeConnection, useRealtimeInvalidate, useRealtimeStatus, useRealtimeTopic } from "./hooks";
+export {
+  useFallbackPollInterval,
+  useRealtimeConnection,
+  useRealtimeInvalidate,
+  useRealtimeStatus,
+  useRealtimeTopic,
+} from "./hooks";
 export { RealtimeIndicator } from "./realtime-indicator";
-export { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, type RealtimeTopic } from "./topics";
+export { REALTIME_FALLBACK_POLL_MS, REALTIME_LIVE_SAFETY_POLL_MS, REALTIME_TOPICS, type RealtimeTopic } from "./topics";

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import styles from "../semantic-map.module.css";
 import { useThemeStore, resolveTheme } from "@/shared/ui/state/theme-store";
-import { fetchKnowledgeMapNodes, searchKnowledgeMap } from "@/features/semantic-map/api/semantic-map.service";
+import { useQuery } from "@tanstack/react-query";
+import { searchKnowledgeMap } from "@/features/semantic-map/api/semantic-map.service";
+import { knowledgeMapQueries } from "@/features/semantic-map/api/semantic-map.queries";
 import {
   UniverseRenderer,
   buildGraphData,
@@ -24,6 +26,7 @@ import {
 import type { KnowledgeMapNode, KnowledgeMapSearchResult } from "@/features/semantic-map/types/knowledge-map";
 
 const NODE_LIMIT = 300;
+const NO_NODES: KnowledgeMapNode[] = [];
 const SEARCH_TOP_K = 20;
 const SEARCH_FOCUS_ZOOM = 1.5;
 const ZOOM_STEP = 1.4;
@@ -67,10 +70,18 @@ export function SemanticMapView() {
   const palette = useThemeStore((s) => s.palette);
   const isLight = resolveTheme(preference) === "light";
 
-  const [rawNodes, setRawNodes] = useState<KnowledgeMapNode[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
+  const nodesQuery = useQuery(knowledgeMapQueries.nodes(NODE_LIMIT));
+  const loadedNodes = nodesQuery.data?.nodes;
+  // Sample nodes only stand in for a map with nothing indexed yet, never for a failed load.
+  const isDemo = loadedNodes?.length === 0;
+  const rawNodes = useMemo<KnowledgeMapNode[]>(() => (isDemo ? DEMO_NODES : (loadedNodes ?? NO_NODES)), [isDemo, loadedNodes]);
+  const isLoading = nodesQuery.isPending;
   const [error, setError] = useState<string | null>(null);
+  const [dismissedLoadError, setDismissedLoadError] = useState(0);
+  const loadError =
+    nodesQuery.isError && nodesQuery.errorUpdatedAt !== dismissedLoadError
+      ? "Could not load the knowledge map. Please try again."
+      : null;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
@@ -84,46 +95,6 @@ export function SemanticMapView() {
   const graphRef = useRef<Graph | null>(null);
   /** Viewport size the layout was built for. Later resizes only resize the canvas, never the layout. */
   const worldSizeRef = useRef<{ width: number; height: number } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        const res = await fetchKnowledgeMapNodes(NODE_LIMIT);
-
-        if (cancelled) {
-          return;
-        }
-
-        if (res.nodes.length === 0) {
-          setRawNodes(DEMO_NODES);
-          setIsDemo(true);
-        } else {
-          setRawNodes(res.nodes);
-          setIsDemo(false);
-        }
-      } catch {
-        if (cancelled) {
-          return;
-        }
-        setRawNodes(DEMO_NODES);
-        setIsDemo(true);
-        setError("Could not reach the vector store — showing demo data.");
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchData();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     const host = canvasHostRef.current;
@@ -424,9 +395,9 @@ export function SemanticMapView() {
 
       <ResultsPanel results={searchResults} onClose={clearSearch} onSelectResult={onSelectResult} />
 
-      <DetailPanel node={selectedNode} onClose={() => setSelectedNode(null)} />
+      <DetailPanel node={selectedNode} isDemo={isDemo} onClose={() => setSelectedNode(null)} />
 
-      <ErrorToast error={error} onDismiss={() => setError(null)} />
+      <ErrorToast error={error ?? loadError} onDismiss={() => (error ? setError(null) : setDismissedLoadError(nodesQuery.errorUpdatedAt))} />
     </div>
   );
 }

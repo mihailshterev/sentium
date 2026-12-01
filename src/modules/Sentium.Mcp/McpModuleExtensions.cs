@@ -1,8 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Sentium.Core.Constants;
 using Sentium.Infrastructure.Extensions;
 using Sentium.Infrastructure.Net;
-using Sentium.Infrastructure.Security;
 using Sentium.Mcp.Data;
 using Sentium.Mcp.Features.Runtime;
 using Sentium.Mcp.Features.Servers;
@@ -48,17 +46,9 @@ public static class McpModuleExtensions
                 retries: 0);
 
         // Stdio servers: the Sandbox host (internal network, internal API key) runs and speaks to them.
-        services.TryAddTransient<InternalApiKeyDelegatingHandler>();
-        services.AddHttpClient<ISandboxMcpHostClient, SandboxMcpHostClient>(client =>
-        {
-            client.BaseAddress = new Uri($"https+http://{ServiceNames.Sandbox}");
-            client.Timeout = Timeout.InfiniteTimeSpan;
-        })
-        .AddHttpMessageHandler<InternalApiKeyDelegatingHandler>()
-        .AddLongRunningResilienceHandler(
+        services.AddSandboxHttpClient<ISandboxMcpHostClient, SandboxMcpHostClient>(
             totalTimeout: TimeSpan.FromMinutes(11),
-            attemptTimeout: TimeSpan.FromMinutes(10),
-            retries: 0);
+            attemptTimeout: TimeSpan.FromMinutes(10));
 
         return builder;
     }

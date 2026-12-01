@@ -5,12 +5,10 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Sentium.Core.Results;
 using Sentium.Praxis.Contracts;
-using Sentium.Praxis.Features.Agents;
-using Sentium.Praxis.Features.Agents.Runtime;
 using Sentium.Praxis.Features.Sentinel;
-using Sentium.Praxis.Features.Tools.Timeline;
 using Sentium.Tempus.Contracts;
 using Sentium.Tempus.Contracts.Models;
+using Sentium.Tempus.Features.AgentTools;
 using Sentium.Tests.Unit.Modules.Praxis.Support;
 using Xunit;
 
@@ -24,7 +22,7 @@ public sealed class TimelineToolsTests
     private static readonly Guid UserId = Guid.NewGuid();
 
     private readonly ITimelineAgentAccess _timeline = Substitute.For<ITimelineAgentAccess>();
-    private readonly IAgentRoster _roster = Substitute.For<IAgentRoster>();
+    private readonly IAgentDirectory _agents = Substitute.For<IAgentDirectory>();
     private readonly PdpContextAccessor _pdp = new() { UserId = UserId };
     private readonly FixedTimeProvider _clock = new(new DateTimeOffset(2026, 11, 7, 9, 30, 0, TimeSpan.Zero));
 
@@ -41,7 +39,7 @@ public sealed class TimelineToolsTests
 
     private GetTimelineTaskTool GetTask() => new(_timeline, _pdp, _clock, NullLogger<GetTimelineTaskTool>.Instance);
 
-    private ProposeTimelineTaskTool ProposeTask() => new(_timeline, _roster, _pdp, _clock, NullLogger<ProposeTimelineTaskTool>.Instance);
+    private ProposeTimelineTaskTool ProposeTask() => new(_timeline, _agents, _pdp, _clock, NullLogger<ProposeTimelineTaskTool>.Instance);
 
     private ProposeTaskRescheduleTool ProposeMove() => new(_timeline, _pdp, _clock, NullLogger<ProposeTaskRescheduleTool>.Instance);
 
@@ -138,7 +136,7 @@ public sealed class TimelineToolsTests
     [Fact]
     public async Task ProposeTask_SendsTheProposal_AsTheCallingAgent()
     {
-        _roster.FindAsync("timelineplanner", UserId, Arg.Any<CancellationToken>()).Returns(new AgentRosterEntry("TimelinePlanner", "Plans", AgentKind.BuiltIn, null));
+        _agents.FindNameAsync("timelineplanner", UserId, Arg.Any<CancellationToken>()).Returns("TimelinePlanner");
         _timeline.ProposeTaskAsync(UserId, Arg.Any<string>(), Arg.Any<TimelineTaskProposal>(), Arg.Any<CancellationToken>())
             .Returns(Result<TimelineProposalReceipt>.Success(new TimelineProposalReceipt(Guid.NewGuid(), false, 0)));
 
@@ -180,8 +178,8 @@ public sealed class TimelineToolsTests
     [Fact]
     public async Task ProposeTask_ListsTheRoster_ForAnUnknownAgent()
     {
-        _roster.FindAsync("Nobody", UserId, Arg.Any<CancellationToken>()).Returns((AgentRosterEntry?)null);
-        _roster.GetAsync(UserId, Arg.Any<CancellationToken>()).Returns([new AgentRosterEntry("TimelinePlanner", "Plans", AgentKind.BuiltIn, null)]);
+        _agents.FindNameAsync("Nobody", UserId, Arg.Any<CancellationToken>()).Returns((string?)null);
+        _agents.GetNamesAsync(UserId, Arg.Any<CancellationToken>()).Returns(["TimelinePlanner"]);
 
         var result = await ProposeTask().ProposeAsync("Plan", date: "today", assignedAgent: "Nobody", ct: Ct);
 

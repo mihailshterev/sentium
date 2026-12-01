@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Realtime;
 using Sentium.Infrastructure.Security;
 using Sentium.Praxis.Common.Streaming;
@@ -185,6 +186,8 @@ internal sealed class WorkflowRunProcessor(
 
     private async Task<(PersistedRun? Run, string Answer)> RunAndPersistAsync(WorkflowTrigger trigger, DateTime startedAt, CancellationToken ct)
     {
+        // A scheduled run has nobody waiting on it, so anyone chatting meanwhile is served first.
+        using var priority = trigger.Schedule is null ? null : InferencePriority.Background();
         using var scope = scopeFactory.CreateScope();
 
         // A user's run sees exactly what that user's own request would (the query filters apply); only a run without a

@@ -2,11 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sentium.Aurora.Contracts;
 using Sentium.Infrastructure.Extensions;
-using Sentium.Registry.Contracts;
 using Sentium.Orbis.Common;
 using Sentium.Orbis.Contracts;
 using Sentium.Orbis.Data;
 using Sentium.Orbis.Features.Agents;
+using Sentium.Orbis.Features.AgentTools;
 using Sentium.Orbis.Features.Books;
 using Sentium.Orbis.Features.Brief;
 using Sentium.Orbis.Features.Catalog;
@@ -16,6 +16,8 @@ using Sentium.Orbis.Features.Kiwix;
 using Sentium.Orbis.Features.Maintenance;
 using Sentium.Orbis.Features.Maps;
 using Sentium.Orbis.Features.Search;
+using Sentium.Praxis.Contracts;
+using Sentium.Registry.Contracts;
 
 namespace Sentium.Orbis;
 
@@ -87,9 +89,17 @@ public static class OrbisModuleExtensions
                 tags: [LibraryAvailability.HealthCheckTag]);
         }
 
+        // Only an installation with an offline library advertises its brief section and agent tools; the gate withdraws
+        // the tools while a Sovereign has the library switched off.
         if (options.IsConfigured)
         {
             services.AddScoped<IDailyBriefSource, LibraryBriefSource>();
+
+            services.AddTransient<IAgentTool, LibraryOverviewTool>();
+            services.AddTransient<IAgentTool, SearchLibraryTool>();
+            services.AddTransient<IAgentTool, ReadLibraryArticleTool>();
+            services.AddTransient<IAgentTool, FindPlaceTool>();
+            services.AddTransient<IToolResourceGate, LibraryToolGate>();
         }
 
         services.AddScoped<MapLibrary>();

@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { vigilQueries } from "@/features/vigil/api/vigil.queries";
-import { REALTIME_FALLBACK_POLL_MS } from "@/shared/realtime";
+import { useFallbackPollInterval } from "@/shared/realtime";
 
 export function useServiceHealth() {
+  const fallbackPoll = useFallbackPollInterval();
   const {
     data: services = [],
     isLoading,
@@ -11,7 +12,7 @@ export function useServiceHealth() {
   } = useQuery({
     ...vigilQueries.serviceHealth(),
     // The Vigil stream (mounted in the layout) patches this as targets change; the poll only covers a missed event.
-    refetchInterval: REALTIME_FALLBACK_POLL_MS,
+    refetchInterval: fallbackPoll,
     retry: false,
   });
 

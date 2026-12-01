@@ -123,6 +123,9 @@ internal sealed class PraxisDbContext : DbContext
                 .WithMany(c => c.Messages)
                 .HasForeignKey(e => e.ConversationId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // History is always read per conversation in time order, newest first.
+            entity.HasIndex(e => new { e.ConversationId, e.Timestamp });
             entity.HasQueryFilter(e => SystemScope || e.Conversation.UserId == ScopeUserId);
         });
 

@@ -1418,7 +1418,6 @@
         "type": "Project",
         "dependencies": {
           "Aspire.Hosting.AppHost": "[13.6.5, )",
-          "Aspire.Hosting.Docker": "[13.6.5, )",
           "Aspire.Hosting.JavaScript": "[13.6.5, )",
           "Aspire.Hosting.PostgreSQL": "[13.6.5, )",
           "Sentium.Core": "[1.0.0, )"
@@ -1487,7 +1486,8 @@
         "dependencies": {
           "Sentium.Codex": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
-          "Sentium.Infrastructure": "[1.0.0, )"
+          "Sentium.Infrastructure": "[1.0.0, )",
+          "Sentium.Praxis.Contracts": "[1.0.0, )"
         }
       },
       "sentium.mcp": {
@@ -1509,6 +1509,7 @@
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
+          "Sentium.Praxis.Contracts": "[1.0.0, )",
           "YamlDotNet": "[18.1.0, )"
         }
       },
@@ -1531,6 +1532,7 @@
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
+          "Sentium.Praxis.Contracts": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )",
           "ZstdSharp.Port": "[0.8.8, )"
         }
@@ -1547,13 +1549,18 @@
           "Sentium.Codex": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
-          "Sentium.Locus": "[1.0.0, )",
-          "Sentium.Memoria": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
-          "Sentium.Orbis": "[1.0.0, )",
+          "Sentium.Praxis.Contracts": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )",
-          "Sentium.Sentinel": "[1.0.0, )",
-          "Sentium.Tempus": "[1.0.0, )"
+          "Sentium.Sentinel": "[1.0.0, )"
+        }
+      },
+      "sentium.praxis.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Agents.AI": "[1.28.0, )",
+          "Microsoft.Extensions.AI": "[10.11.0, )",
+          "Sentium.Core": "[1.0.0, )"
         }
       },
       "sentium.probatio": {
@@ -1613,6 +1620,7 @@
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
+          "Sentium.Praxis.Contracts": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )"
         }
       },
@@ -1673,45 +1681,6 @@
           "Microsoft.Extensions.Configuration.EnvironmentVariables": "10.0.14",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "10.0.14",
-          "Microsoft.Extensions.FileSystemGlobbing": "10.0.14",
-          "Microsoft.Extensions.Hosting": "10.0.14",
-          "Microsoft.Extensions.Hosting.Abstractions": "10.0.14",
-          "Microsoft.Extensions.Http": "10.0.14",
-          "Microsoft.Extensions.Logging": "10.0.14",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.14",
-          "Microsoft.Extensions.Options": "10.0.14",
-          "Microsoft.Extensions.Primitives": "10.0.14",
-          "ModelContextProtocol": "1.4.1",
-          "Newtonsoft.Json": "13.0.4",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.17.0",
-          "OpenTelemetry.Extensions.Hosting": "1.17.0",
-          "Polly.Core": "8.7.0",
-          "Semver": "3.0.0",
-          "StreamJsonRpc": "2.25.29",
-          "System.IO.Hashing": "10.0.14",
-          "YamlDotNet": "18.1.0"
-        }
-      },
-      "Aspire.Hosting.Docker": {
-        "type": "CentralTransitive",
-        "requested": "[13.6.5, )",
-        "resolved": "13.6.5",
-        "contentHash": "U0py24WQZPAFo70MCW+sqsJBS3B4V/5Q6xlkavtrCPHRwb1M73B/dLtyX9AeKqOUeF36t5/gIp0XdyYJsmXqgg==",
-        "dependencies": {
-          "AspNetCore.HealthChecks.Uris": "9.0.0",
-          "Aspire.Hosting": "13.6.5",
-          "Google.Protobuf": "3.36.1",
-          "Grpc.AspNetCore": "2.83.0",
-          "Grpc.Net.ClientFactory": "2.83.0",
-          "Grpc.Tools": "2.83.0",
-          "Hex1b": "0.168.0",
-          "KubernetesClient": "19.0.2",
-          "MessagePack": "2.5.307",
-          "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
-          "Microsoft.Extensions.Configuration.Binder": "10.0.14",
-          "Microsoft.Extensions.Configuration.EnvironmentVariables": "10.0.14",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14",
-          "Microsoft.Extensions.Diagnostics.HealthChecks": "8.0.33",
           "Microsoft.Extensions.FileSystemGlobbing": "10.0.14",
           "Microsoft.Extensions.Hosting": "10.0.14",
           "Microsoft.Extensions.Hosting.Abstractions": "10.0.14",

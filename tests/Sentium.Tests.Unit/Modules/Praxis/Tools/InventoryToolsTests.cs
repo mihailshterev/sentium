@@ -5,7 +5,7 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Sentium.Locus.Contracts;
 using Sentium.Locus.Contracts.Models;
-using Sentium.Praxis.Features.Tools.Inventory;
+using Sentium.Locus.Features.AgentTools;
 using Xunit;
 
 namespace Sentium.Tests.Unit.Modules.Praxis.Tools;

@@ -7,7 +7,6 @@ export const DEMO_NODES: KnowledgeMapNode[] = Array.from({ length: 60 }, (_, i) 
   return {
     id: `demo-${i}`,
     content: `Demo concept node ${i + 1} — this node represents a chunk of embedded knowledge.`,
-    fullContent: `Full content for demo node ${i + 1}. This would contain the actual document chunk content from the vector store.`,
     source: sources[i % 5],
     sourceType: "Custom",
     collection: col,

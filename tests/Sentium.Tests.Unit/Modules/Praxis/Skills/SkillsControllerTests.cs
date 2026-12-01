@@ -187,7 +187,7 @@ public sealed class SkillsControllerTests
         var result = await _controller.UploadSkill(null!, ct);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsType<ObjectResult>(result).StatusCode);
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public sealed class SkillsControllerTests
         var result = await _controller.UploadSkill(file, ct);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsType<ObjectResult>(result).StatusCode);
     }
 
     [Fact]

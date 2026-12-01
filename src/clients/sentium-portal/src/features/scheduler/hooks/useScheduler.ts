@@ -8,12 +8,13 @@ import {
 } from "@/features/scheduler/api/scheduler.service";
 import { schedulerKeys, schedulerQueries } from "@/features/scheduler/api/scheduler.queries";
 import type { PreApprovalTarget, SaveSchedulePayload } from "@/features/scheduler/types/scheduler";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 
 const SCHEDULER_POLL_INTERVAL = 5_000;
 const JOB_KEYS = [schedulerKeys.jobs(), schedulerKeys.background()] as const;
 
 export const useSchedulerJobs = () => {
+  const fallbackPoll = useFallbackPollInterval();
   useRealtimeInvalidate(REALTIME_TOPICS.schedules, JOB_KEYS);
 
   const {
@@ -23,7 +24,7 @@ export const useSchedulerJobs = () => {
     refetch,
   } = useQuery({
     ...schedulerQueries.jobs(),
-    refetchInterval: REALTIME_FALLBACK_POLL_MS,
+    refetchInterval: fallbackPoll,
     retry: false,
   });
 

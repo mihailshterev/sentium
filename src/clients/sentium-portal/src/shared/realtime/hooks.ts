@@ -7,6 +7,7 @@ import {
   useRealtimeStatusStore,
   type RealtimeMessage,
 } from "./realtime-client";
+import { REALTIME_FALLBACK_POLL_MS, REALTIME_LIVE_SAFETY_POLL_MS } from "./topics";
 
 /**
  * Events often come in bursts (an Evaluation's cases, Sentinel decisions, an inventory re-sync); one refetch covers a
@@ -24,6 +25,14 @@ export function useRealtimeConnection(): void {
 
 export function useRealtimeStatus() {
   return useRealtimeStatusStore((s) => s.status);
+}
+
+/**
+ * The refetch interval for a query that realtime events keep fresh: slow while the stream is live, the regular fallback
+ * while it is down.
+ */
+export function useFallbackPollInterval(): number {
+  return useRealtimeStatus() === "live" ? REALTIME_LIVE_SAFETY_POLL_MS : REALTIME_FALLBACK_POLL_MS;
 }
 
 /** Calls the latest `handler` for every event on `topics`, and with `resync` after every (re)connect. */

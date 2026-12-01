@@ -6,7 +6,7 @@ namespace Sentium.Vigil.Features.Settings;
 
 /// <summary>
 /// Reads the Vigil monitoring settings from the Registry module in-process. Registry caches the settings
-/// envelope itself (HybridCache L1 + L2) and evicts it on change, so Vigil keeps no copy of its own.
+/// envelope itself (an in-process HybridCache) and evicts it on change, so Vigil keeps no copy of its own.
 /// </summary>
 internal sealed class RegistryVigilSettingsProvider(
     ISettingsService settingsService,

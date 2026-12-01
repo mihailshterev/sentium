@@ -15,9 +15,9 @@ using Sentium.Tempus.Features.Tasks;
 namespace Sentium.Tempus.Features.Agents;
 
 /// <summary>
-/// Scoped implementation behind <see cref="ITimelineAgentAccess"/>. It runs in a system scope (see
-/// <see cref="ScopedTimelineAgentAccess"/>), which bypasses the DbContext's per-user filter - so EVERY query here
-/// filters on the explicit <c>userId</c>, and every insert sets it.
+/// Scoped implementation behind <see cref="ITimelineAgentAccess"/>. It runs in a scope acting as the call's user (see
+/// <see cref="ScopedTimelineAgentAccess"/>), so the DbContext's per-user filters apply; every query still filters on
+/// the explicit <c>userId</c> and every insert sets it, as a second layer.
 /// </summary>
 internal sealed class TimelineAgentAccessService(
     TempusDbContext db,

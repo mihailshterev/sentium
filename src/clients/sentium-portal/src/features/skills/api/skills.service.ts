@@ -1,4 +1,4 @@
-import { BASE_URL, client, handleUnauthorized } from "@/shared/api/client";
+import { client } from "@/shared/api/client";
 import { pathIn, withQuery } from "@/shared/api/url";
 import type { AgentSkill, AgentSkillType, BuiltInSkill, CreateSkillPayload, UpdateSkillPayload } from "../types/skills";
 import type { PagedResponse } from "@/shared/types/pagination";
@@ -23,24 +23,8 @@ export const updateSkill = (id: string, payload: UpdateSkillPayload): Promise<vo
 
 export const deleteSkill = (id: string): Promise<void> => client.delete<void>(url`/skills/${id}`);
 
-export const uploadSkillFile = async (file: File): Promise<AgentSkill> => {
+export const uploadSkillFile = (file: File): Promise<AgentSkill> => {
   const formData = new FormData();
   formData.append("file", file);
-
-  const response = await fetch(`${BASE_URL}${BASE}/skills/upload`, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-
-  if (response.status === 401) {
-    handleUnauthorized();
-  }
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error((errorData as { error?: string }).error || `Upload failed: ${response.status}`);
-  }
-
-  return response.json() as Promise<AgentSkill>;
+  return client.postForm<AgentSkill>(`${BASE}/skills/upload`, formData);
 };

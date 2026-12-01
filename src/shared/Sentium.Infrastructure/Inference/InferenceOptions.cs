@@ -36,6 +36,13 @@ public sealed class InferenceOptions : IValidatableObject
     public string DefaultModel { get; set; } = AIModels.Gemma4_E4B;
 
     /// <summary>
+    /// Chat completions sent to the chat server at once: its parallel slots (<c>parallel</c> in
+    /// <c>infra/llm/models.ini</c>). Further requests wait in <see cref="InferenceGate"/>, interactive ones first.
+    /// </summary>
+    [Range(1, 64)]
+    public int ChatSlots { get; set; } = 2;
+
+    /// <summary>
     /// Upper bound for a single inference call. Token generation on local hardware can be slow.
     /// </summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(30);

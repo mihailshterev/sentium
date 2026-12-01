@@ -8,8 +8,9 @@ RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
-# The database server's own image, so pg_dump, pg_restore and psql match the server version exactly.
-FROM pgvector/pgvector:pg18-trixie AS final
+# The database server's own image, by the same digest as docker-compose.yml, so pg_dump, pg_restore and psql match the
+# server version exactly.
+FROM pgvector/pgvector:pg18-trixie@sha256:5895949dfcdf308eb0cd31c950c93c14895c77f33fbedfecf1fa511ab1d4bcd2 AS final
 RUN apt-get update \
     && apt-get install -y --no-install-recommends age ca-certificates libicu76 tzdata \
     && rm -rf /var/lib/apt/lists/*
