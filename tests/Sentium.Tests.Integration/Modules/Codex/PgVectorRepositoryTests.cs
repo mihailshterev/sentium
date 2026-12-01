@@ -127,7 +127,8 @@ public sealed class PgVectorRepositoryTests(MonolithWebApplicationFactory factor
                 UserId = original.UserId
             }, Basis(1), Ct);
 
-            var hit = Assert.Single(await repo.SearchAsync(collection, Basis(1), topK: 5, ct: Ct));
+            // A user-scoped chunk is read back by its owner: without a filter, a search sees shared entries only.
+            var hit = Assert.Single(await repo.SearchAsync(collection, Basis(1), topK: 5, scope: new KnowledgeScopeFilter(userId), ct: Ct));
             Assert.Equal(1f, hit.Score, tolerance: 0.0001f);
             Assert.Equal(original.Id, hit.Chunk.Id);
             Assert.Equal("v2", hit.Chunk.Content);
