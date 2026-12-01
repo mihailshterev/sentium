@@ -1,3 +1,4 @@
+using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Security;
 
 namespace Sentium.Praxis.Features.Conversations;
@@ -27,6 +28,7 @@ internal sealed class HistorySummaryWorker(
 
     private async Task SummarizeAsync(HistorySummaryRequest request, CancellationToken ct)
     {
+        using var priority = InferencePriority.Background();
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();

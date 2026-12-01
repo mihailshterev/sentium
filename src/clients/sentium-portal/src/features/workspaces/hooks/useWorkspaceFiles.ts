@@ -9,7 +9,7 @@ import {
 import { workspaceFileKeys, workspaceKeys } from "@/features/workspaces/api/workspaces.queries";
 import type { WorkspaceFile } from "@/features/workspaces/types/workspace";
 import { useInfiniteList } from "@/shared/hooks/useInfiniteList";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 
 const hasPending = (files: WorkspaceFile[]) =>
   files.some((f) => f.processingStatus === "Pending" || f.processingStatus === "Processing");
@@ -18,6 +18,7 @@ const PAGE_SIZE = 50;
 
 /** A workspace's files a page at a time, newest first, optionally only those whose name contains `search`. */
 export function useWorkspaceFiles(workspaceId: string | undefined, search = "") {
+  const fallbackPoll = useFallbackPollInterval();
   const queryClient = useQueryClient();
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
@@ -37,7 +38,7 @@ export function useWorkspaceFiles(workspaceId: string | undefined, search = "") 
       pageSize: PAGE_SIZE,
       enabled: !!workspaceId,
       keepPrevious: true,
-      refetchInterval: (items) => (hasPending(items) ? REALTIME_FALLBACK_POLL_MS : false),
+      refetchInterval: (items) => (hasPending(items) ? fallbackPoll : false),
     },
   );
 

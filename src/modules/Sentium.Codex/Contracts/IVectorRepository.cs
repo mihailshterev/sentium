@@ -36,7 +36,8 @@ public interface IVectorRepository
     /// </summary>
     /// <param name="scope">
     /// Restricts results to shared entries plus the user's own; with a <see langword="null"/>
-    /// <see cref="KnowledgeScopeFilter.UserId"/>, to shared entries only. <see langword="null"/> applies no filter.
+    /// <see cref="KnowledgeScopeFilter.UserId"/>, or no filter at all, to shared entries only.
+    /// <see cref="KnowledgeScopeFilter.AllUsers"/> applies no filter.
     /// </param>
     Task<IReadOnlyList<VectorSearchResult>> SearchAsync(string collectionName, float[] queryEmbedding, int topK = 5, float scoreThreshold = 0.0f, KnowledgeScopeFilter? scope = null, CancellationToken ct = default);
 
@@ -49,6 +50,12 @@ public interface IVectorRepository
     Task<CollectionStats?> GetCollectionStatsAsync(string collectionName, CancellationToken ct = default);
 
     Task DeleteCollectionAsync(string collectionName, CancellationToken ct = default);
+
+    /// <summary>
+    /// One entry of the collection, if <paramref name="scope"/> lets the caller see it.
+    /// </summary>
+    /// <param name="scope">As for <see cref="SearchAsync"/>.</param>
+    Task<DocumentChunk?> GetAsync(string collectionName, Guid id, KnowledgeScopeFilter? scope, CancellationToken ct = default);
 
     /// <summary>
     /// Oldest first.

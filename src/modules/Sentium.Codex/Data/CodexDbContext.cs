@@ -64,6 +64,11 @@ internal sealed class CodexDbContext(DbContextOptions<CodexDbContext> options) :
             entity.HasIndex(e => new { e.Collection, e.Source });
             entity.HasIndex(e => new { e.Collection, e.UserId });
             entity.HasIndex(e => new { e.Collection, e.CreatedAt });
+
+            // Re-ingesting a document deletes its chunks by a metadata pair, and workspace search narrows by one.
+            entity.HasIndex(e => e.Metadata)
+                .HasMethod("gin")
+                .HasOperators("jsonb_path_ops");
         });
     }
 }

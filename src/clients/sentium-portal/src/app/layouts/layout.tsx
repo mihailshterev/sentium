@@ -5,16 +5,18 @@ import { CommandPalette } from "../components/command-palette/command-palette";
 import { Navbar } from "../components/navbar/navbar";
 import { Topbar } from "../components/topbar/topbar";
 import { Companion, PHONE_QUERY, useCompanionRuntime } from "@/features/companion";
-import { useVigilStream } from "@/features/vigil";
+import { useVigilStream } from "@/features/vigil/hooks/useVigilStream";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { useRealtimeConnection } from "@/shared/realtime";
 import { CosmosBackground } from "@/shared/ui/cosmos-background";
+import { useUiStore } from "@/shared/ui/state/ui-store";
 import styles from "./layout.module.css";
 
 export function Layout() {
   // The semantic map paints its own opaque canvas over everything, so there is nothing to animate behind it.
   const { pathname } = useLocation();
-  const backgroundPaused = pathname.startsWith("/semantic-map");
+  const animatedBackground = useUiStore((s) => s.animatedBackground);
+  const backgroundPaused = !animatedBackground || pathname.startsWith("/semantic-map");
   // The chat has no card, so its text reads straight off the background.
   const backgroundCalm = pathname.startsWith("/assistant");
 

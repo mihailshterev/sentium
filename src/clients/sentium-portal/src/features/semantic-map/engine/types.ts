@@ -5,7 +5,6 @@ export type VisualizationMode = "constellation" | "neural" | "cluster";
 export interface GraphNode extends SimulationNodeDatum {
   id: string;
   content: string;
-  fullContent: string;
   source: string;
   sourceType: string;
   collection: string;

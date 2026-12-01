@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.AI;
+using Sentium.Infrastructure.Inference;
 
 namespace Sentium.Praxis.Features.Titles;
 
@@ -45,6 +46,8 @@ internal sealed partial class TitleGenerator(IChatClient chatClient, ILogger<Tit
 
     public async Task<string?> GenerateAsync(string text, CancellationToken ct = default)
     {
+        // Runs alongside the answer it names: the answer gets the inference slot first.
+        using var priority = InferencePriority.Background();
         var source = CollapseWhitespace(text);
         if (source.Length == 0)
         {

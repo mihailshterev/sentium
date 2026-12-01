@@ -8,8 +8,7 @@ import { StatusMessage } from "@/shared/ui/status-message";
 import { ChatInputBar } from "@/features/assistant/components/chat-input-bar";
 import { MessageBubble } from "@/features/assistant/components/message-bubble";
 import { useMessageListUi } from "@/features/assistant/hooks/useMessageListUi";
-import { messageFromDto } from "@/features/assistant/utils/message-from-dto";
-import { createConversation, fetchConversation } from "@/features/assistant/api/assistant.service";
+import { createConversation } from "@/features/assistant/api/assistant.service";
 import { conversationKeys } from "@/features/assistant/api/assistant.queries";
 import type { ConversationMessage } from "@/features/assistant/types/assistant";
 import { useAgentRoster } from "@/features/agents/hooks/useAgentRoster";
@@ -35,6 +34,7 @@ export function AgentChatDrawer({ context, today, onClose }: AgentChatDrawerProp
     isStreaming,
     streamingConversationId,
     setActiveConversation,
+    openConversation,
     sendMessage,
     respondToApproval,
     stopStreaming,
@@ -73,17 +73,8 @@ export function AgentChatDrawer({ context, today, onClose }: AgentChatDrawerProp
     }
     if (active === thread) return;
 
-    let cancelled = false;
-    fetchConversation(thread)
-      .then((data) => {
-        if (cancelled) return;
-        setActiveConversation(thread, (data.messages ?? []).map(messageFromDto), data.model);
-      })
-      .catch(() => !cancelled && setError("The earlier conversation could not be loaded."));
-    return () => {
-      cancelled = true;
-    };
-  }, [key, setActiveConversation]);
+    openConversation(thread).catch(() => setError("The earlier conversation could not be loaded."));
+  }, [key, setActiveConversation, openConversation]);
 
   // A finished reply may have added suggestions or notes: refresh the timeline.
   const wasStreaming = useRef(false);

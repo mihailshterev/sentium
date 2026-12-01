@@ -1,8 +1,8 @@
 using Microsoft.Extensions.AI;
 using NSubstitute;
+using Sentium.Praxis.Contracts;
 using Sentium.Praxis.Features.Agents;
 using Sentium.Praxis.Features.Agents.ToolOverrides;
-using Sentium.Praxis.Features.Tools;
 using Sentium.Tests.Unit.Modules.Praxis.Support;
 using Xunit;
 

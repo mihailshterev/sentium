@@ -28,6 +28,8 @@ builder.AddSentiumPlatform();
 
 builder.AddSentiumDataProtection();
 
+builder.AddSentiumForwardedHeaders();
+
 // Sentium.Web only sends the X-Internal-Token (to the Sandbox and the Backup service); no endpoint here accepts it.
 builder.AddInternalApiClient();
 
@@ -48,6 +50,8 @@ if (IdentityModuleExtensions.IsIdentityCommand(args))
     return;
 }
 
+// First, so the rate limiter, auth and logs all see the client's address and scheme, not the proxy's.
+app.UseForwardedHeaders();
 app.UseSentiumSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

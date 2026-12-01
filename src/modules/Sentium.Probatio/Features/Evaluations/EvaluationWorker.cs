@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Realtime;
 using Sentium.Infrastructure.Security;
 using Sentium.Probatio.Common;
@@ -116,6 +117,7 @@ internal sealed class EvaluationWorker(
         CancellationToken ct,
         CancellationToken stoppingToken)
     {
+        using var priority = InferencePriority.Background();
         try
         {
             await services.GetRequiredService<EvaluationExecutor>().ExecuteAsync(evaluationId, ct);

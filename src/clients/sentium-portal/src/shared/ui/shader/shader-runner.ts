@@ -1,6 +1,6 @@
 /**
  * Minimal WebGL1 runner for a single full-canvas fragment shader: compiles, renders at a reduced
- * resolution, throttles to a target fps, and pauses while hidden, off-screen, reduced-motion or on request.
+ * resolution, throttles to a target fps, and pauses while hidden, unfocused, off-screen, reduced-motion or on request.
  */
 import { observeThemeChanges } from "@/shared/ui/state/theme-store";
 
@@ -24,6 +24,8 @@ export interface ShaderRunnerOptions {
   startTime?: number;
   /** Stop rendering while the canvas is scrolled out of view. */
   pauseOffscreen?: boolean;
+  /** Stop rendering while the window does not have focus (another app is in front of a still-visible page). */
+  pauseOnBlur?: boolean;
   /** Sets static uniforms. Runs after linking and again whenever the theme changes. */
   setup: (gl: WebGLRenderingContext, uniform: UniformLookup) => void;
 }
@@ -97,6 +99,7 @@ export function startShader(canvas: HTMLCanvasElement, options: ShaderRunnerOpti
   let lost = false;
   let paused = false;
   let visible = true;
+  let focused = !options.pauseOnBlur || typeof document.hasFocus !== "function" || document.hasFocus();
 
   const draw = () => {
     if (lost) {
@@ -134,7 +137,7 @@ export function startShader(canvas: HTMLCanvasElement, options: ShaderRunnerOpti
     typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   const sync = () => {
-    const run = !paused && visible && !document.hidden && !reducedMotion?.matches && !lost;
+    const run = !paused && visible && focused && !document.hidden && !reducedMotion?.matches && !lost;
     if (run && !raf) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -183,6 +186,19 @@ export function startShader(canvas: HTMLCanvasElement, options: ShaderRunnerOpti
     sync();
   };
 
+  const onFocus = () => {
+    focused = true;
+    sync();
+  };
+  const onBlur = () => {
+    focused = false;
+    sync();
+  };
+  if (options.pauseOnBlur) {
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("blur", onBlur);
+  }
+
   document.addEventListener("visibilitychange", sync);
   reducedMotion?.addEventListener("change", sync);
   canvas.addEventListener("webglcontextlost", onContextLost);
@@ -197,6 +213,8 @@ export function startShader(canvas: HTMLCanvasElement, options: ShaderRunnerOpti
       resizeObserver.disconnect();
       stopObservingTheme();
       intersection?.disconnect();
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", sync);
       reducedMotion?.removeEventListener("change", sync);
       canvas.removeEventListener("webglcontextlost", onContextLost);

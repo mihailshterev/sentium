@@ -15,7 +15,6 @@ import type { KnowledgeMapNode } from "@/features/semantic-map/types/knowledge-m
 const makeNode = (overrides: Partial<KnowledgeMapNode> = {}): KnowledgeMapNode => ({
   id: "n1",
   content: "content",
-  fullContent: "full content",
   source: "src",
   sourceType: "Custom",
   collection: "knowledge_base",

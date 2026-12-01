@@ -22,9 +22,6 @@ vi.mock("@/features/assistant/state/assistant-conversation-store", () => ({
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const fetchConversation = vi.fn((_id: string) => new Promise(() => {}));
-vi.mock("@/features/assistant/api/assistant.service", () => ({
-  fetchConversation: (id: string) => fetchConversation(id),
-}));
 vi.mock("@/features/workspaces/api/workspaces.service", () => ({
   fetchWorkspaces: vi.fn().mockResolvedValue([]),
   fetchWorkspaceFiles: vi.fn().mockResolvedValue([]),
@@ -57,6 +54,7 @@ const setStore = (overrides: Record<string, unknown> = {}) => {
     isStreaming: false,
     streamingConversationId: null,
     setActiveConversation: vi.fn(),
+    openConversation: (id: string) => fetchConversation(id),
     setModel: vi.fn(),
     sendMessage,
     respondToApproval,

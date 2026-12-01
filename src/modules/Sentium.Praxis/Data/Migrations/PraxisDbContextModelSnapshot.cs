@@ -294,7 +294,7 @@ namespace Sentium.Praxis.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConversationId");
+                    b.HasIndex("ConversationId", "Timestamp");
 
                     b.ToTable("Messages", "praxis");
                 });

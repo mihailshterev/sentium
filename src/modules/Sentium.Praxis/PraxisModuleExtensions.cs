@@ -1,15 +1,11 @@
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Sentium.Aurora.Contracts;
-using Sentium.Core.Constants;
 using Sentium.Identity.Contracts;
-using Sentium.Orbis.Contracts;
 using Sentium.Infrastructure.BackgroundWork;
 using Sentium.Infrastructure.Extensions;
 using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Retention;
-using Sentium.Infrastructure.Security;
 using Sentium.Infrastructure.Speech;
 using Sentium.Praxis.Contracts;
 using Sentium.Praxis.Data;
@@ -36,10 +32,6 @@ using Sentium.Praxis.Features.Speech;
 using Sentium.Praxis.Features.Storage;
 using Sentium.Praxis.Features.Titles;
 using Sentium.Praxis.Features.Tools;
-using Sentium.Praxis.Features.Tools.Inventory;
-using Sentium.Praxis.Features.Tools.Timeline;
-using Sentium.Praxis.Features.Tools.Library;
-using Sentium.Praxis.Features.Tools.Vault;
 using Sentium.Praxis.Features.Tools.Workspace;
 using Sentium.Praxis.Features.Users;
 using Sentium.Praxis.Features.WorkflowManagement;
@@ -114,6 +106,7 @@ public static class PraxisModuleExtensions
 
         services.AddScoped<IAgentRegistry, AgentRegistry>();
         services.AddScoped<IAgentRoster, AgentRoster>();
+        services.AddScoped<IAgentDirectory, AgentDirectory>();
         services.AddScoped<AgentToolProvider>();
         services.AddScoped<IAgentToolProvider>(sp => sp.GetRequiredService<AgentToolProvider>());
         services.AddScoped<IToolCatalog>(sp => sp.GetRequiredService<AgentToolProvider>());
@@ -141,33 +134,6 @@ public static class PraxisModuleExtensions
         services.AddTransient<IAgentTool, ReadWorkspaceFileContentTool>();
         services.AddTransient<IAgentTool, WriteWorkspaceFileTool>();
         services.AddTransient<IAgentTool, CaptureAgentLearningTool>();
-        services.AddTransient<IAgentTool, FindAssetsTool>();
-        services.AddTransient<IAgentTool, GetAssetTool>();
-        services.AddTransient<IAgentTool, ListLocationContentsTool>();
-        services.AddTransient<IAgentTool, GetTimelineOverviewTool>();
-        services.AddTransient<IAgentTool, ListTimelineTasksTool>();
-        services.AddTransient<IAgentTool, GetTimelineTaskTool>();
-        services.AddTransient<IAgentTool, ProposeTimelineTaskTool>();
-        services.AddTransient<IAgentTool, ProposeTimelineEventTool>();
-        services.AddTransient<IAgentTool, ProposeTaskRescheduleTool>();
-        services.AddTransient<IAgentTool, AddTimelineNoteTool>();
-        services.AddTransient<IAgentTool, VaultOverviewTool>();
-        services.AddTransient<IAgentTool, SearchVaultTool>();
-        services.AddTransient<IAgentTool, ReadVaultNoteTool>();
-        services.AddTransient<IAgentTool, VaultBacklinksTool>();
-        services.AddTransient<IAgentTool, RelatedVaultNotesTool>();
-        services.AddTransient<IAgentTool, SuggestVaultLinksTool>();
-
-        // Only an installation with an offline library advertises its tools.
-        if (LibraryAvailability.IsConfigured(configuration))
-        {
-            services.AddTransient<IAgentTool, LibraryOverviewTool>();
-            services.AddTransient<IAgentTool, SearchLibraryTool>();
-            services.AddTransient<IAgentTool, ReadLibraryArticleTool>();
-            services.AddTransient<IAgentTool, FindPlaceTool>();
-            services.AddTransient<IToolResourceGate, LibraryToolGate>();
-        }
-
         services.AddScoped<IConversationRepository, ConversationRepository>();
         services.AddScoped<ConversationChatHistoryProvider>();
         services.AddScoped<HistorySummaryContextProvider>();
@@ -305,18 +271,8 @@ public static class PraxisModuleExtensions
         services.AddRetentionSweep<RunHistoryRetention>();
         services.AddRetentionSweep<OrphanedArtifactSweep>();
 
-        services.TryAddTransient<InternalApiKeyDelegatingHandler>();
-
-        services.AddHttpClient<ISandboxClient, SandboxClient>(client =>
-        {
-            client.BaseAddress = new Uri($"https+http://{ServiceNames.Sandbox}");
-            client.Timeout = Timeout.InfiniteTimeSpan;
-        })
-        .AddHttpMessageHandler<InternalApiKeyDelegatingHandler>()
-        .AddLongRunningResilienceHandler(
+        services.AddSandboxHttpClient<ISandboxClient, SandboxClient>(
             totalTimeout: TimeSpan.FromSeconds(130),
-            attemptTimeout: TimeSpan.FromSeconds(120),
-            retries: 0
-        );
+            attemptTimeout: TimeSpan.FromSeconds(120));
     }
 }

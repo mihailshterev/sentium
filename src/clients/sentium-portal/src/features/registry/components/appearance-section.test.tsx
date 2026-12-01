@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { AppearanceSection } from "./appearance-section";
 import { PALETTES } from "@/shared/ui/state/palettes";
 import { useThemeStore } from "@/shared/ui/state/theme-store";
+import { useUiStore } from "@/shared/ui/state/ui-store";
 
 beforeEach(() => {
   act(() => useThemeStore.setState({ preference: "dark", palette: "warm" }));
@@ -32,5 +33,17 @@ describe("AppearanceSection", () => {
 
     await userEvent.click(screen.getByRole("radio", { name: "System" }));
     expect(useThemeStore.getState().preference).toBe("system");
+  });
+
+  it("turns the animated background off and on", async () => {
+    act(() => useUiStore.setState({ animatedBackground: true }));
+    render(<AppearanceSection />);
+    const toggle = screen.getByRole("switch", { name: "Animated background" });
+
+    await userEvent.click(toggle);
+    expect(useUiStore.getState().animatedBackground).toBe(false);
+
+    await userEvent.click(toggle);
+    expect(useUiStore.getState().animatedBackground).toBe(true);
   });
 });

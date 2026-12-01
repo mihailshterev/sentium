@@ -3,10 +3,12 @@ using Sentium.Infrastructure.Extensions;
 using Sentium.Locus.Contracts;
 using Sentium.Locus.Data;
 using Sentium.Locus.Features.Agents;
+using Sentium.Locus.Features.AgentTools;
 using Sentium.Locus.Features.Assets;
 using Sentium.Locus.Features.Attachments;
 using Sentium.Locus.Features.Knowledge;
 using Sentium.Locus.Features.Locations;
+using Sentium.Praxis.Contracts;
 
 namespace Sentium.Locus;
 
@@ -38,6 +40,11 @@ public static class LocusModuleExtensions
 
         services.AddScoped<InventoryLookupService>();
         services.AddSingleton<IInventoryLookup, ScopedInventoryLookup>();
+
+        // The inventory's read-only agent tools; Praxis offers every registered IAgentTool to its agents.
+        services.AddTransient<IAgentTool, FindAssetsTool>();
+        services.AddTransient<IAgentTool, GetAssetTool>();
+        services.AddTransient<IAgentTool, ListLocationContentsTool>();
 
         return builder;
     }

@@ -194,6 +194,14 @@ internal sealed class PgVectorRepository(CodexDbContext db, IOptions<RagOptions>
         }
     }
 
+    public async Task<DocumentChunk?> GetAsync(string collectionName, Guid id, KnowledgeScopeFilter? scope, CancellationToken ct = default)
+    {
+        var row = await ApplyScope(db.KnowledgeChunks.AsNoTracking().Where(e => e.Collection == collectionName && e.Id == id), scope)
+            .FirstOrDefaultAsync(ct);
+
+        return row is null ? null : ToDocumentChunk(row);
+    }
+
     public async Task<IReadOnlyList<DocumentChunk>> GetPageAsync(string collectionName, ulong limit = 200, ulong? offset = null, KnowledgeScopeFilter? scope = null, CancellationToken ct = default)
     {
         var take = (int)Math.Clamp(limit, 1UL, MaxPageLimit);
@@ -221,12 +229,13 @@ internal sealed class PgVectorRepository(CodexDbContext db, IOptions<RagOptions>
     }
 
     /// <summary>
-    /// The metadata is a jsonb column mapped through a value converter, so the key lookup is raw SQL.
+    /// The metadata is a jsonb column mapped through a value converter, so the key lookup is raw SQL; containment lets
+    /// the GIN index on the column find the rows instead of scanning the collection.
     /// </summary>
     private Task<int> DeleteByMetadataCoreAsync(string collectionName, string metadataKey, string metadataValue, CancellationToken ct)
     {
         return db.Database.ExecuteSqlInterpolatedAsync(
-            $"""DELETE FROM codex.knowledge_chunks WHERE "Collection" = {collectionName} AND "Metadata" ->> {metadataKey} = {metadataValue}""",
+            $"""DELETE FROM codex.knowledge_chunks WHERE "Collection" = {collectionName} AND "Metadata" @> jsonb_build_object({metadataKey}::text, {metadataValue}::text)""",
             ct);
     }
 
@@ -258,7 +267,8 @@ internal sealed class PgVectorRepository(CodexDbContext db, IOptions<RagOptions>
     /// <summary>
     /// The chunk set to query: all of them, or - for a scope with a metadata pair - only those whose metadata holds
     /// that value. The metadata is a jsonb column mapped through a value converter, so the key lookup is raw SQL that
-    /// the rest of the query composes over.
+    /// the rest of the query composes over. Containment (<c>@&gt;</c>) rather than <c>-&gt;&gt;</c>, so the GIN index on
+    /// the column serves any key.
     /// </summary>
     private IQueryable<KnowledgeChunk> Chunks(KnowledgeScopeFilter? scope)
     {
@@ -267,21 +277,21 @@ internal sealed class PgVectorRepository(CodexDbContext db, IOptions<RagOptions>
             return db.KnowledgeChunks;
         }
 
-        return db.KnowledgeChunks.FromSqlInterpolated($"""SELECT * FROM codex.knowledge_chunks WHERE "Metadata" ->> {key} = {value}""");
+        return db.KnowledgeChunks.FromSqlInterpolated($"""SELECT * FROM codex.knowledge_chunks WHERE "Metadata" @> jsonb_build_object({key}::text, {value}::text)""");
     }
 
     /// <summary>
-    /// Shared entries plus the scoped user's own entries; a filter without a user narrows to shared entries
-    /// only, and no filter at all disables scoping.
+    /// Shared entries plus the scoped user's own entries. Fails closed: no filter, or a filter without a user, narrows
+    /// to shared entries; only <see cref="KnowledgeScopeFilter.AllUsers"/> lifts the restriction.
     /// </summary>
     private static IQueryable<KnowledgeChunk> ApplyScope(IQueryable<KnowledgeChunk> query, KnowledgeScopeFilter? scope)
     {
-        if (scope is null)
+        if (scope is { IncludesAllUsers: true })
         {
             return query;
         }
 
-        if (scope.UserId is { } userId)
+        if (scope?.UserId is { } userId)
         {
             return query.Where(e => e.Scope == KnowledgeScope.Shared || e.UserId == userId);
         }

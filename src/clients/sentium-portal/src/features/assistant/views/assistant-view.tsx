@@ -3,14 +3,13 @@ import { useLocation, useParams, useNavigate } from "react-router";
 import styles from "../assistant.module.css";
 import { ArrowDown, Loader2, PanelRightClose, PanelRightOpen } from "lucide-react";
 import {
-  fetchConversation,
   fetchEarlierMessages,
   setConversationWorkspace,
 } from "@/features/assistant/api/assistant.service";
 import { useConversations } from "@/features/assistant/hooks/useConversations";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useModels } from "@/features/models/hooks/useModels";
-import type { ConversationMessage, ConversationSummary } from "@/features/assistant/types/assistant";
+import type { ConversationSummary } from "@/features/assistant/types/assistant";
 import { useConversationStore } from "@/features/assistant/state/assistant-conversation-store";
 import { markSpokenTurn } from "@/features/companion/audio/reply-speaker";
 import { PushToTalkButton } from "@/features/companion/components/push-to-talk-button";
@@ -82,6 +81,7 @@ export function AssistantView() {
   const isStreaming = useConversationStore((s) => s.isStreaming);
   const streamingConversationId = useConversationStore((s) => s.streamingConversationId);
   const setActiveConversation = useConversationStore((s) => s.setActiveConversation);
+  const openConversation = useConversationStore((s) => s.openConversation);
   const prependMessages = useConversationStore((s) => s.prependMessages);
   const setModel = useConversationStore((s) => s.setModel);
   const sendMessage = useConversationStore((s) => s.sendMessage);
@@ -173,32 +173,19 @@ export function AssistantView() {
   }, [models, defaultModel, model, setModel]);
 
   useEffect(() => {
-    let cancelled = false;
-    if (routeConversationId) {
-      if (routeConversationId === activeConversationId) {
-        return;
-      }
-      // Always load, even the conversation whose turn is streaming: the store swaps in its live copy.
-      fetchConversation(routeConversationId)
-        .then((data) => {
-          if (cancelled) {
-            return;
-          }
-          const loadedMessages: ConversationMessage[] = (data.messages ?? []).map(messageFromDto);
-          setActiveConversation(routeConversationId, loadedMessages, data.model);
-          setEarlierMessages({ conversationId: routeConversationId, hasMore: data.hasEarlierMessages ?? false });
-          setModel(data.model);
-          setChatWorkspace(data.workspaceId ? { id: data.workspaceId, name: data.workspaceName ?? "Workspace" } : null);
-        })
-        .catch(() => {
-          if (!cancelled) {
-            navigate("/assistant", { replace: true });
-          }
-        });
+    if (!routeConversationId || routeConversationId === activeConversationId) {
+      return;
     }
-    return () => {
-      cancelled = true;
-    };
+    openConversation(routeConversationId)
+      .then((data) => {
+        if (!data) {
+          return;
+        }
+        setEarlierMessages({ conversationId: routeConversationId, hasMore: data.hasEarlierMessages ?? false });
+        setModel(data.model);
+        setChatWorkspace(data.workspaceId ? { id: data.workspaceId, name: data.workspaceName ?? "Workspace" } : null);
+      })
+      .catch(() => navigate("/assistant", { replace: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeConversationId, activeConversationId]);
 

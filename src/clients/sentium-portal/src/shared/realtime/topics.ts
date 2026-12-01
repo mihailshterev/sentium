@@ -23,7 +23,13 @@ export const REALTIME_TOPICS = {
 export type RealtimeTopic = (typeof REALTIME_TOPICS)[keyof typeof REALTIME_TOPICS];
 
 /**
- * How often a query that is kept live by realtime events still refetches on its own: a safety net for an event that
- * was lost, never the primary way it updates.
+ * How often a query that is kept live by realtime events refetches on its own while the stream is down: a fallback,
+ * never the primary way it updates. See {@link useFallbackPollInterval}.
  */
 export const REALTIME_FALLBACK_POLL_MS = 60_000;
+
+/**
+ * The refetch interval of the same queries while the stream is live: only a safety net for an event dropped under
+ * load (a slow browser's queue drops its oldest frames).
+ */
+export const REALTIME_LIVE_SAFETY_POLL_MS = 5 * 60_000;

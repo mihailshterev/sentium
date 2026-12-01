@@ -276,11 +276,11 @@ trust the installation's root certificate on each device.
 
 | Service       | Image                                                       | Host port(s)   | Purpose                                                                                                                                                                                                                         |
 | ------------- | ----------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `postgres`    | `pgvector/pgvector:pg18-trixie`                             | 127.0.0.1:5432 | Relational data + RAG vectors (pgvector) - one `sentiumdb` database, one schema per module (`identity`, `registry`, `sentinel`, `codex`, `locus`, `tempus`, `praxis`, `mcp`; the Quartz scheduler keeps its tables in `praxis`) |
+| `postgres`    | `pgvector/pgvector:pg18-trixie` (pinned digest)             | 127.0.0.1:5432 | Relational data + RAG vectors (pgvector) - one `sentiumdb` database, one schema per module (`identity`, `registry`, `sentinel`, `codex`, `locus`, `tempus`, `praxis`, `mcp`; the Quartz scheduler keeps its tables in `praxis`) |
 | `storage`     | `chrislusf/seaweedfs:4.54` (pinned digest)                  | -              | S3-compatible object storage (workspace files, sandbox artifacts & inventory attachments); see [Object storage](#object-storage)                                                                                                |
 | `models-init` | `curlimages/curl:8.22.0` (pinned digest)                    | -              | One-shot: downloads and checksum-verifies the model files from `infra/llm/models.lock`                                                                                                                                          |
-| `llm`         | `ghcr.io/ggml-org/llama.cpp:server-b11804` (pinned digest)  | 127.0.0.1:8090 | Chat models: `llama-server` in router mode, presets from `infra/llm/models.ini`                                                                                                                                                 |
-| `embeddings`  | `ghcr.io/ggml-org/llama.cpp:server-b11804` (pinned digest)  | 127.0.0.1:8091 | The RAG embedding model (768 dimensions)                                                                                                                                                                                        |
+| `llm`         | `ghcr.io/ggml-org/llama.cpp:server-b11804` (pinned digest)  | -              | Chat models: `llama-server` in router mode, presets from `infra/llm/models.ini`                                                                                                                                                 |
+| `embeddings`  | `ghcr.io/ggml-org/llama.cpp:server-b11804` (pinned digest)  | -              | The RAG embedding model (768 dimensions)                                                                                                                                                                                        |
 | `whisper`     | `ghcr.io/ggml-org/whisper.cpp` (pinned digest)              | -              | Speech-to-text for push-to-talk (CPU); Whisper `base.en` from `infra/llm/models.lock`. Optional, see [Voice](#voice)                                                                                                            |
 | `tts`         | `ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0` (pinned digest) | -              | Text-to-speech for spoken replies (CPU); the Kokoro model is part of the image. Optional, see [Voice](#voice)                                                                                                                   |
 
@@ -295,11 +295,13 @@ trust the installation's root certificate on each device.
 
 #### Endpoints once healthy
 
-| What                          | URL                                          |
-| ----------------------------- | -------------------------------------------- |
-| **Portal** (start here)       | https://sentium.home.arpa                    |
-| Chat inference (llama-server) | http://127.0.0.1:8090 (bearer `LLM_API_KEY`) |
-| Embeddings (llama-server)     | http://127.0.0.1:8091 (bearer `LLM_API_KEY`) |
+| What                    | URL                       |
+| ----------------------- | ------------------------- |
+| **Portal** (start here) | https://sentium.home.arpa |
+
+The model and speech servers publish no port: they sit on the internal `sentium-inference` network with
+`sentium-web` as their only peer and no route to the internet (the models are downloaded beforehand by
+`models-init`). Reach them through `docker compose exec`, as below.
 
 ### Verifying the installation
 
@@ -311,7 +313,7 @@ docker compose ps
 docker compose logs -f models-init      # ends with "All models ready."
 
 # Both inference servers answer /health without a key (200 once their model is loaded).
-curl http://127.0.0.1:8091/health
+docker compose exec embeddings curl -fsS http://localhost:8080/health
 
 # Confirm the portal is reachable over trusted HTTPS (expects 401, since there is no session yet).
 curl --cacert sentium-root-ca.crt https://sentium.home.arpa/api/identity/account/session

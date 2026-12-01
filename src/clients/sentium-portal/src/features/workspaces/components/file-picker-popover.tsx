@@ -5,7 +5,7 @@ import { workspaceFileKeys, workspaceQueries } from "@/features/workspaces/api/w
 import type { Workspace, WorkspaceFile } from "@/features/workspaces/types/workspace";
 import { formatBytesToMb } from "@/shared/utils/formatters";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 import { FileStatusBadge } from "./file-status-badge";
 import styles from "./file-picker-popover.module.css";
 
@@ -163,10 +163,11 @@ function WorkspaceGroup({
   selectedIds: readonly string[];
   onToggleFile: (file: WorkspaceFile) => void;
 }) {
+  const fallbackPoll = useFallbackPollInterval();
   const filesQuery = useQuery({
     ...workspaceQueries.files(workspace.id),
     enabled: expanded,
-    refetchInterval: (query) => (isProcessing(query.state.data) ? REALTIME_FALLBACK_POLL_MS : false),
+    refetchInterval: (query) => (isProcessing(query.state.data) ? fallbackPoll : false),
   });
 
   return (

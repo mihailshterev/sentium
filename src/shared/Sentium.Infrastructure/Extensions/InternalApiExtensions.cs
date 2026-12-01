@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Sentium.Core.Constants;
 using Sentium.Infrastructure.Security;
 
 namespace Sentium.Infrastructure.Extensions;
@@ -28,6 +30,30 @@ public static class InternalApiExtensions
                       .RequireAuthenticatedUser());
 
         return builder;
+    }
+
+    /// <summary>
+    /// Registers a typed client for the Sandbox service: its service-discovery address, the internal API key on every
+    /// request, and the long-running pipeline without retries (a sandbox call is never safe to repeat).
+    /// </summary>
+    public static IHttpClientBuilder AddSandboxHttpClient<TClient, TImplementation>(
+        this IServiceCollection services,
+        TimeSpan totalTimeout,
+        TimeSpan attemptTimeout)
+        where TClient : class
+        where TImplementation : class, TClient
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.TryAddTransient<InternalApiKeyDelegatingHandler>();
+
+        return services.AddHttpClient<TClient, TImplementation>(client =>
+            {
+                client.BaseAddress = new Uri($"https+http://{ServiceNames.Sandbox}");
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            })
+            .AddHttpMessageHandler<InternalApiKeyDelegatingHandler>()
+            .AddLongRunningResilienceHandler(totalTimeout, attemptTimeout, retries: 0);
     }
 
     /// <summary>

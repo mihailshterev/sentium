@@ -5,9 +5,14 @@ namespace Sentium.Vigil.Features.Metrics;
 
 internal sealed class VigilService : IVigil
 {
+    private const double BytesPerMb = 1024.0 * 1024.0;
+
+    private readonly Lock _cpuGate = new();
+    private CpuSample? _lastCpuSample;
+
     public SystemMetrics GetMetrics()
     {
-        var process = Process.GetCurrentProcess();
+        using var process = Process.GetCurrentProcess();
 
         return new SystemMetrics
         {
@@ -21,7 +26,7 @@ internal sealed class VigilService : IVigil
                 Uptime = TimeSpan.FromMilliseconds(Environment.TickCount64)
             },
             Memory = GetMemoryInfo(),
-            Cpu = GetCpuInfo(),
+            Cpu = GetCpuInfo(process),
             Disks = GetDiskInfo(),
             Process = new ProcessInfo
             {
@@ -44,11 +49,12 @@ internal sealed class VigilService : IVigil
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
+            // MemoryLoadBytes is the machine's memory in use; HighMemoryLoadThresholdBytes is only the GC's 90% mark.
             return new MemoryInfo
             {
-                TotalMb = totalAvailable / (1024.0 * 1024.0),
-                UsedMb = (totalAvailable - gcInfo.HighMemoryLoadThresholdBytes) / (1024.0 * 1024.0),
-                AvailableMb = gcInfo.HighMemoryLoadThresholdBytes / (1024.0 * 1024.0),
+                TotalMb = totalAvailable / BytesPerMb,
+                UsedMb = gcInfo.MemoryLoadBytes / BytesPerMb,
+                AvailableMb = (totalAvailable - gcInfo.MemoryLoadBytes) / BytesPerMb,
                 MemoryLoadPercent = gcInfo.MemoryLoadBytes * 100.0 / totalAvailable,
                 GcHeapSizeMb = gcInfo.HeapSizeBytes / (1024.0 * 1024.0),
                 GcGen0Collections = GC.CollectionCount(0),
@@ -100,18 +106,30 @@ internal sealed class VigilService : IVigil
         }
     }
 
-    private static CpuInfo GetCpuInfo()
+    /// <summary>
+    /// CPU use since the previous reading (the panel polls every few seconds), so a busy minute shows as busy; the very
+    /// first reading falls back to the average since the process started.
+    /// </summary>
+    private CpuInfo GetCpuInfo(Process process)
     {
-        var process = Process.GetCurrentProcess();
-        var uptime = DateTime.UtcNow - process.StartTime.ToUniversalTime();
-        var cpuUsage = uptime.TotalMilliseconds > 0
-            ? process.TotalProcessorTime.TotalMilliseconds / (uptime.TotalMilliseconds * Environment.ProcessorCount) * 100.0
+        var now = new CpuSample(Stopwatch.GetTimestamp(), process.TotalProcessorTime);
+
+        CpuSample since;
+        lock (_cpuGate)
+        {
+            since = _lastCpuSample ?? new CpuSample(StartTimestamp(process), TimeSpan.Zero);
+            _lastCpuSample = now;
+        }
+
+        var wall = Stopwatch.GetElapsedTime(since.Timestamp, now.Timestamp);
+        var cpuUsage = wall > TimeSpan.Zero
+            ? (now.CpuTime - since.CpuTime).TotalMilliseconds / (wall.TotalMilliseconds * Environment.ProcessorCount) * 100.0
             : 0;
 
         return new CpuInfo
         {
             ProcessorCount = Environment.ProcessorCount,
-            ProcessCpuPercent = Math.Round(cpuUsage, 2),
+            ProcessCpuPercent = Math.Round(Math.Clamp(cpuUsage, 0, 100), 2),
             Architecture = RuntimeInformation.ProcessArchitecture.ToString()
         };
     }
@@ -135,6 +153,12 @@ internal sealed class VigilService : IVigil
             .ToList();
     }
 
+    private static long StartTimestamp(Process process)
+    {
+        var runningFor = DateTime.UtcNow - process.StartTime.ToUniversalTime();
+        return Stopwatch.GetTimestamp() - (long)(runningFor.TotalSeconds * Stopwatch.Frequency);
+    }
+
     private static long ParseMemInfoValue(string line)
     {
         var parts = line.Split(':', StringSplitOptions.TrimEntries);
@@ -145,4 +169,6 @@ internal sealed class VigilService : IVigil
         var valStr = parts[1].Replace("kB", "").Trim();
         return long.TryParse(valStr, out var val) ? val : 0;
     }
+
+    private readonly record struct CpuSample(long Timestamp, TimeSpan CpuTime);
 }

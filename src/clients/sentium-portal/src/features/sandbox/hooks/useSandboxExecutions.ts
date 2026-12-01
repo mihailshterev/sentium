@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchExecutions } from "@/features/sandbox/api/sandbox.service";
 import { sandboxKeys } from "@/features/sandbox/api/sandbox.queries";
 import { useInfiniteList } from "@/shared/hooks/useInfiniteList";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 import type { SandboxExecutionLog, SandboxLanguage, SandboxStatusFilter } from "@/features/sandbox/types/sandbox";
 
 const SANDBOX_KEYS = [sandboxKeys.executions(), sandboxKeys.stats()] as const;
@@ -10,6 +10,7 @@ const DEFAULT_PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE = 300;
 
 export const useSandboxExecutions = (pageSize = DEFAULT_PAGE_SIZE) => {
+  const fallbackPoll = useFallbackPollInterval();
   const [status, setStatus] = useState<SandboxStatusFilter | null>(null);
   const [language, setLanguage] = useState<SandboxLanguage | null>(null);
   const [search, setSearch] = useState("");
@@ -32,7 +33,7 @@ export const useSandboxExecutions = (pageSize = DEFAULT_PAGE_SIZE) => {
         language: language ?? undefined,
         search: debouncedSearch || undefined,
       }),
-    { refetchInterval: REALTIME_FALLBACK_POLL_MS, pageSize },
+    { refetchInterval: fallbackPoll, pageSize },
   );
 
   return {

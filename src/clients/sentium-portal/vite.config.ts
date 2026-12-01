@@ -10,7 +10,8 @@ const apiTarget = process.env.API_PROXY_TARGET ?? "https://localhost:7254";
 // so cookies, SSE streams and redirects behave exactly as in production.
 const proxy = { target: apiTarget, changeOrigin: true, secure: false };
 
-const MAP_ONLY_PACKAGES = /node_modules\/(d3-[a-z-]+)\//;
+/** Libraries only lazily loaded pages use: the timeline and workflow builder (drag and drop), the maps (d3-force). */
+const PAGE_ONLY_PACKAGES = /node_modules\/(d3-[a-z-]+|@dnd-kit\/[a-z-]+)\//;
 
 export default defineConfig({
   plugins: [
@@ -37,11 +38,11 @@ export default defineConfig({
     assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
     rollupOptions: {
       output: {
-        // d3-force is only used by the lazily loaded semantic map and vault graph. Leaving it out of the shared
-        // vendor chunk lets the bundler place it with those pages, off the initial load. (Naming it as a manual
-        // chunk instead pulls shared runtime helpers into it, which makes every page load it.)
+        // Page-only libraries stay out of the shared vendor chunk, so the bundler places them with the pages that use
+        // them, off the initial load. (Naming them as a manual chunk instead pulls shared runtime helpers into it,
+        // which makes every page load it.)
         manualChunks(id) {
-          if (!id.includes("node_modules") || MAP_ONLY_PACKAGES.test(id)) {
+          if (!id.includes("node_modules") || PAGE_ONLY_PACKAGES.test(id)) {
             return undefined;
           }
           return "vendor";

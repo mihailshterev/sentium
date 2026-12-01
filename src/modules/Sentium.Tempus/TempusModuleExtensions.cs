@@ -2,10 +2,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sentium.Aurora.Contracts;
 using Sentium.Identity.Contracts;
 using Sentium.Infrastructure.Extensions;
+using Sentium.Praxis.Contracts;
 using Sentium.Registry.Contracts;
 using Sentium.Tempus.Contracts;
 using Sentium.Tempus.Data;
 using Sentium.Tempus.Features.Agents;
+using Sentium.Tempus.Features.AgentTools;
 using Sentium.Tempus.Features.Calendar;
 using Sentium.Tempus.Features.DailyBrief;
 using Sentium.Tempus.Features.Notes;
@@ -43,6 +45,15 @@ public static class TempusModuleExtensions
 
         services.AddScoped<TimelineAgentAccessService>();
         services.AddSingleton<ITimelineAgentAccess, ScopedTimelineAgentAccess>();
+
+        // The timeline's agent tools; Praxis offers every registered IAgentTool to its agents.
+        services.AddTransient<IAgentTool, GetTimelineOverviewTool>();
+        services.AddTransient<IAgentTool, ListTimelineTasksTool>();
+        services.AddTransient<IAgentTool, GetTimelineTaskTool>();
+        services.AddTransient<IAgentTool, ProposeTimelineTaskTool>();
+        services.AddTransient<IAgentTool, ProposeTimelineEventTool>();
+        services.AddTransient<IAgentTool, ProposeTaskRescheduleTool>();
+        services.AddTransient<IAgentTool, AddTimelineNoteTool>();
 
         services.AddScoped<TimelineSeriesMaterializer>();
         services.AddScoped<TimelineReminderSweep>();

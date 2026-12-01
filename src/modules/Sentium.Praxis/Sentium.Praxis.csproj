@@ -25,11 +25,8 @@
     <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
     <ProjectReference Include="..\Sentium.Sentinel\Sentium.Sentinel.csproj" />
     <ProjectReference Include="..\Sentium.Codex\Sentium.Codex.csproj" />
-    <ProjectReference Include="..\Sentium.Locus\Sentium.Locus.csproj" />
-    <ProjectReference Include="..\Sentium.Tempus\Sentium.Tempus.csproj" />
-    <ProjectReference Include="..\Sentium.Memoria\Sentium.Memoria.csproj" />
-    <ProjectReference Include="..\Sentium.Orbis\Sentium.Orbis.csproj" />
     <ProjectReference Include="..\Sentium.Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\Sentium.Praxis.Contracts\Sentium.Praxis.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

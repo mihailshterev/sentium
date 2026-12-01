@@ -459,25 +459,6 @@
           "Sentium.Core": "[1.0.0, )"
         }
       },
-      "sentium.locus": {
-        "type": "Project",
-        "dependencies": {
-          "Sentium.Codex": "[1.0.0, )",
-          "Sentium.Core": "[1.0.0, )",
-          "Sentium.Infrastructure": "[1.0.0, )"
-        }
-      },
-      "sentium.memoria": {
-        "type": "Project",
-        "dependencies": {
-          "Markdig": "[1.6.0, )",
-          "Sentium.Codex": "[1.0.0, )",
-          "Sentium.Core": "[1.0.0, )",
-          "Sentium.Identity": "[1.0.0, )",
-          "Sentium.Infrastructure": "[1.0.0, )",
-          "YamlDotNet": "[18.1.0, )"
-        }
-      },
       "sentium.nuntius": {
         "type": "Project",
         "dependencies": {
@@ -485,20 +466,6 @@
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )"
-        }
-      },
-      "sentium.orbis": {
-        "type": "Project",
-        "dependencies": {
-          "Pgvector.EntityFrameworkCore": "[0.3.0, )",
-          "Sentium.Aurora": "[1.0.0, )",
-          "Sentium.Codex": "[1.0.0, )",
-          "Sentium.Core": "[1.0.0, )",
-          "Sentium.Identity": "[1.0.0, )",
-          "Sentium.Infrastructure": "[1.0.0, )",
-          "Sentium.Nuntius": "[1.0.0, )",
-          "Sentium.Registry": "[1.0.0, )",
-          "ZstdSharp.Port": "[0.8.8, )"
         }
       },
       "sentium.praxis": {
@@ -513,13 +480,18 @@
           "Sentium.Codex": "[1.0.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
-          "Sentium.Locus": "[1.0.0, )",
-          "Sentium.Memoria": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
-          "Sentium.Orbis": "[1.0.0, )",
+          "Sentium.Praxis.Contracts": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )",
-          "Sentium.Sentinel": "[1.0.0, )",
-          "Sentium.Tempus": "[1.0.0, )"
+          "Sentium.Sentinel": "[1.0.0, )"
+        }
+      },
+      "sentium.praxis.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Agents.AI": "[1.28.0, )",
+          "Microsoft.Extensions.AI": "[10.11.0, )",
+          "Sentium.Core": "[1.0.0, )"
         }
       },
       "sentium.registry": {
@@ -535,16 +507,6 @@
           "Microsoft.Extensions.AI": "[10.11.0, )",
           "Sentium.Core": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
-          "Sentium.Registry": "[1.0.0, )"
-        }
-      },
-      "sentium.tempus": {
-        "type": "Project",
-        "dependencies": {
-          "Sentium.Aurora": "[1.0.0, )",
-          "Sentium.Core": "[1.0.0, )",
-          "Sentium.Infrastructure": "[1.0.0, )",
-          "Sentium.Nuntius": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )"
         }
       },
@@ -593,12 +555,6 @@
         "dependencies": {
           "FluentValidation": "12.2.0"
         }
-      },
-      "Markdig": {
-        "type": "CentralTransitive",
-        "requested": "[1.6.0, )",
-        "resolved": "1.6.0",
-        "contentHash": "rJEpDfPM8wrfXUgkNejjg2bJN9bciy44uVyRwKUI+92CnSmbaLeJTLPYcCdvgM4RFsKrhs8d2H2hO78yZpMl3g=="
       },
       "Microsoft.Agents.AI": {
         "type": "CentralTransitive",
@@ -748,18 +704,6 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.1",
           "Pgvector": "0.3.2"
         }
-      },
-      "YamlDotNet": {
-        "type": "CentralTransitive",
-        "requested": "[18.1.0, )",
-        "resolved": "18.1.0",
-        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
-      },
-      "ZstdSharp.Port": {
-        "type": "CentralTransitive",
-        "requested": "[0.8.8, )",
-        "resolved": "0.8.8",
-        "contentHash": "UIDFkA5DC3en3tOJ3Mof11yBx9kUQLsaeo/oFdvN6Bbkr9E9+VCqfIadHci8cu+I51K2Sl7XYWVl2R/mA75NBQ=="
       }
     },
     "net10.0/linux-x64": {},

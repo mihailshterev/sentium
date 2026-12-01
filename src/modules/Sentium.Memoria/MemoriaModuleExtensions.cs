@@ -4,10 +4,12 @@ using Sentium.Infrastructure.Extensions;
 using Sentium.Memoria.Contracts;
 using Sentium.Memoria.Data;
 using Sentium.Memoria.Features.Agents;
+using Sentium.Memoria.Features.AgentTools;
 using Sentium.Memoria.Features.Indexing;
 using Sentium.Memoria.Features.Links;
 using Sentium.Memoria.Features.Notes;
 using Sentium.Memoria.Features.Sync;
+using Sentium.Praxis.Contracts;
 
 namespace Sentium.Memoria;
 
@@ -40,6 +42,14 @@ public static class MemoriaModuleExtensions
         services.AddScoped<VaultEraser>();
         services.AddScoped<IVaultQueryService, VaultQueryService>();
         services.AddSingleton<IVaultAgentAccess, ScopedVaultAgentAccess>();
+
+        // The vault's read-only agent tools; Praxis offers every registered IAgentTool to its agents.
+        services.AddTransient<IAgentTool, VaultOverviewTool>();
+        services.AddTransient<IAgentTool, SearchVaultTool>();
+        services.AddTransient<IAgentTool, ReadVaultNoteTool>();
+        services.AddTransient<IAgentTool, VaultBacklinksTool>();
+        services.AddTransient<IAgentTool, RelatedVaultNotesTool>();
+        services.AddTransient<IAgentTool, SuggestVaultLinksTool>();
 
         services.AddSingleton<IUserRemovalObserver, MemoriaUserDataRemover>();
 

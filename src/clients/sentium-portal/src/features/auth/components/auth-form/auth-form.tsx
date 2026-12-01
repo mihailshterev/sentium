@@ -101,7 +101,8 @@ export const AuthForm = () => {
       }
 
       const result = await loginRes.json();
-      window.location.assign(result.redirectUrl ?? returnUrl);
+      // The server only ever answers with a local path it validated; the raw query value is never navigated to.
+      window.location.assign(result.redirectUrl ?? "/");
     } catch {
       setError("Something went wrong. Please try again.");
       setSubmitting(false);

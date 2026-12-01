@@ -3,17 +3,18 @@ import { briefKeys, briefQueries } from "@/features/brief/api/brief.queries";
 import { regenerateTodayBrief } from "@/features/brief/api/brief.service";
 import type { DailyBrief } from "@/features/brief/types/brief";
 import { ApiError } from "@/shared/api/client";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 
 /** While a brief is being written, in case its realtime event is missed. */
 const GENERATING_POLL_MS = 5_000;
 
 export function useDailyBrief() {
+  const fallbackPoll = useFallbackPollInterval();
   useRealtimeInvalidate(REALTIME_TOPICS.dailyBrief, [briefKeys.today()]);
 
   const { data, isLoading, error } = useQuery({
     ...briefQueries.today(),
-    refetchInterval: (query) => (query.state.data?.state === "Generating" ? GENERATING_POLL_MS : REALTIME_FALLBACK_POLL_MS),
+    refetchInterval: (query) => (query.state.data?.state === "Generating" ? GENERATING_POLL_MS : fallbackPoll),
   });
 
   return { brief: data, isLoading, error };

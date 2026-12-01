@@ -1,46 +1,80 @@
+import { lazy, type ComponentType } from "react";
+import type { RouteObject } from "react-router";
 import { Layout } from "../layouts/layout";
 import { ProtectedRoute } from "../guards/protected-route";
-import { DashboardView as Dashboard } from "../../features/dashboard";
-import { AssistantView as Assistant } from "../../features/assistant";
-import { AgentOrchestrationView as AgentOrchestration } from "../../features/orchestration";
-import { AgentsView as Agents } from "../../features/agents";
-import { WorkflowsView as WorkflowsList } from "../../features/workflows";
-import { WorkflowBuilderView as WorkflowBuilder } from "../../features/workflows/views/workflow-builder-view";
-import { SystemView as System } from "../../features/system";
-import type { RouteObject } from "react-router";
-import { WorkspacesView as Workspaces } from "../../features/workspaces";
-import { WorkspaceDetailView as WorkspaceDetail } from "../../features/workspaces/views/workspace-detail-view";
-import { AssetDetailView as AssetDetail, InventoryView as Inventory } from "../../features/inventory";
-import { TimelineView as Timeline } from "../../features/timeline";
-import { VaultView as Vault } from "../../features/vault";
-import {
-  BooksView as LibraryBooks,
-  LibraryView as Library,
-  MapView as LibraryMap,
-  ReaderView as LibraryReader,
-} from "../../features/orbis";
-import { UsersView as Users } from "../../features/users";
-import { ProfileView as Profile } from "../../features/profile";
-import { VigilView as Vigil } from "../../features/vigil";
-import { InboxView as Inbox } from "../../features/notifications";
-import { ModelsView as Models } from "../../features/models";
-import { SettingsView as SettingsPage } from "../../features/registry";
-import { KnowledgeBaseView as KnowledgeBase } from "../../features/knowledge-base";
-import { SkillsView as Skills } from "../../features/skills";
-import { McpServersView as McpServers } from "../../features/mcp";
-import {
-  BenchmarkView as BenchmarkDetail,
-  EvalSuiteEditorView as EvalSuiteEditor,
-  EvalSuitesView as EvalSuites,
-  EvaluationView as EvaluationDetail,
-} from "../../features/evaluations";
-import { SentinelView as Sentinel } from "../../features/sentinel";
-import { SandboxView as Sandbox } from "../../features/sandbox";
-import { SandboxRunDetailView as SandboxRunDetail } from "../../features/sandbox/views/sandbox-run-detail-view";
-import { SchedulerView as Scheduler } from "../../features/scheduler";
-import { LoginView as Login } from "../../features/auth";
-import { OnboardingGate, OnboardingView as Onboarding, WelcomeView as Welcome } from "../../features/onboarding";
-import { SemanticMapPage as SemanticMap } from "./semantic-map-page";
+import { DashboardView as Dashboard } from "../../features/dashboard/views/dashboard-view";
+import { AssistantView as Assistant } from "../../features/assistant/views/assistant-view";
+import { LoginView as Login } from "../../features/auth/views/login-view";
+import { OnboardingGate } from "../../features/onboarding/components/onboarding-gate";
+
+/**
+ * A page whose code loads on its first visit. Views are imported from their own modules, never a feature's index:
+ * an index that also exports hooks the shell uses would pull every view back into the first download.
+ */
+function page<M>(load: () => Promise<M>, pick: (module: M) => ComponentType) {
+  return lazy(() => load().then((module) => ({ default: pick(module) })));
+}
+
+// Home, the assistant and sign-in stay in the first download: they are where nearly every visit starts.
+const Welcome = page(() => import("../../features/onboarding/views/welcome-view"), (m) => m.WelcomeView);
+const Onboarding = page(() => import("../../features/onboarding/views/onboarding-view"), (m) => m.OnboardingView);
+const Profile = page(() => import("../../features/profile/views/profile-view"), (m) => m.ProfileView);
+const Inbox = page(() => import("../../features/notifications/views/inbox-view"), (m) => m.InboxView);
+const Vigil = page(() => import("../../features/vigil/views/vigil-view"), (m) => m.VigilView);
+const Workspaces = page(() => import("../../features/workspaces/views/workspaces-view"), (m) => m.WorkspacesView);
+const WorkspaceDetail = page(
+  () => import("../../features/workspaces/views/workspace-detail-view"),
+  (m) => m.WorkspaceDetailView,
+);
+const Inventory = page(() => import("../../features/inventory/views/inventory-view"), (m) => m.InventoryView);
+const AssetDetail = page(() => import("../../features/inventory/views/asset-detail-view"), (m) => m.AssetDetailView);
+const Timeline = page(() => import("../../features/timeline/views/timeline-view"), (m) => m.TimelineView);
+const Vault = page(() => import("../../features/vault/views/vault-view"), (m) => m.VaultView);
+const Library = page(() => import("../../features/orbis/views/library-view"), (m) => m.LibraryView);
+const LibraryBooks = page(() => import("../../features/orbis/views/books-view"), (m) => m.BooksView);
+const LibraryMap = page(() => import("../../features/orbis/views/map-view"), (m) => m.MapView);
+const LibraryReader = page(() => import("../../features/orbis/views/reader-view"), (m) => m.ReaderView);
+const AgentOrchestration = page(
+  () => import("../../features/orchestration/views/agent-orchestration-view"),
+  (m) => m.AgentOrchestrationView,
+);
+const Agents = page(() => import("../../features/agents/views/agents-view"), (m) => m.AgentsView);
+const WorkflowsList = page(() => import("../../features/workflows/views/workflows-view"), (m) => m.WorkflowsView);
+const WorkflowBuilder = page(
+  () => import("../../features/workflows/views/workflow-builder-view"),
+  (m) => m.WorkflowBuilderView,
+);
+const Models = page(() => import("../../features/models/views/models-view"), (m) => m.ModelsView);
+const Users = page(() => import("../../features/users/views/users-view"), (m) => m.UsersView);
+const KnowledgeBase = page(
+  () => import("../../features/knowledge-base/views/knowledge-base-view"),
+  (m) => m.KnowledgeBaseView,
+);
+const SemanticMap = page(
+  () => import("../../features/semantic-map/views/semantic-map-view"),
+  (m) => m.SemanticMapView,
+);
+const Scheduler = page(() => import("../../features/scheduler/views/scheduler-view"), (m) => m.SchedulerView);
+const Skills = page(() => import("../../features/skills/views/skills-view"), (m) => m.SkillsView);
+const McpServers = page(() => import("../../features/mcp/views/mcp-servers-view"), (m) => m.McpServersView);
+const EvalSuites = page(() => import("../../features/evaluations/views/eval-suites-view"), (m) => m.EvalSuitesView);
+const EvalSuiteEditor = page(
+  () => import("../../features/evaluations/views/eval-suite-editor-view"),
+  (m) => m.EvalSuiteEditorView,
+);
+const BenchmarkDetail = page(() => import("../../features/evaluations/views/benchmark-view"), (m) => m.BenchmarkView);
+const EvaluationDetail = page(
+  () => import("../../features/evaluations/views/evaluation-view"),
+  (m) => m.EvaluationView,
+);
+const Sentinel = page(() => import("../../features/sentinel/views/sentinel-view"), (m) => m.SentinelView);
+const Sandbox = page(() => import("../../features/sandbox/views/sandbox-view"), (m) => m.SandboxView);
+const SandboxRunDetail = page(
+  () => import("../../features/sandbox/views/sandbox-run-detail-view"),
+  (m) => m.SandboxRunDetailView,
+);
+const System = page(() => import("../../features/system/views/system-view"), (m) => m.SystemView);
+const SettingsPage = page(() => import("../../features/registry/views/settings-view"), (m) => m.SettingsView);
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <Login /> },

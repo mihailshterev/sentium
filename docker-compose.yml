@@ -14,16 +14,17 @@ x-extra-hosts: &extra-hosts
 x-service-env: &service-env
   ASPNETCORE_ENVIRONMENT: Production
   InternalApi__ApiKey: ${INTERNAL_API_KEY}
-  services__sentium-web__http__0: http://sentium-web:8080
-  services__sandbox__http__0: http://sandbox:8080
 
 # llama.cpp's llama-server, build b11804 pinned by digest (CPU image; docker-compose.gpu.yml swaps in the
 # CUDA image). The image listens on 0.0.0.0:8080 and only answers requests carrying LLM_API_KEY, except
-# /health. Model files come from the verified models volume, read-only.
+# /health. Model files come from the verified models volume, read-only. Only on the internal sentium-inference network:
+# the models are already downloaded, so the servers never need the internet.
 x-llama-server: &llama-server
   image: ghcr.io/ggml-org/llama.cpp:server-b11804@sha256:8c74db29f1a2bef3f0a331b52c4d6214601dfceed4bee0b94cc48b3b23ff257d
   environment:
     LLAMA_API_KEY: ${LLM_API_KEY}
+  networks:
+    - sentium-inference
   depends_on:
     models-init:
       condition: service_completed_successfully
@@ -64,9 +65,28 @@ x-backup: &backup
     - sentium-storage
 
 services:
+  # Pinned by digest like every other image; the backup image builds FROM the same one, so pg_dump always matches the
+  # server. The stock settings (128 MB of shared buffers, 64 MB for index builds) suit a tiny VM, not the HNSW vector
+  # indexes, so the memory settings come from .env (see "Database memory" in .env.example).
   postgres:
     logging: *default-logging
-    image: pgvector/pgvector:pg18-trixie
+    image: pgvector/pgvector:pg18-trixie@sha256:5895949dfcdf308eb0cd31c950c93c14895c77f33fbedfecf1fa511ab1d4bcd2
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-1GB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-4GB}
+      - -c
+      - maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-512MB}
+      - -c
+      - work_mem=${PG_WORK_MEM:-16MB}
+      - -c
+      - max_wal_size=${PG_MAX_WAL_SIZE:-4GB}
+    # Parallel index builds use shared memory beyond Docker's 64 MB default.
+    shm_size: ${PG_SHM_SIZE:-1g}
+    # Under memory pressure the kernel kills a model server before the database.
+    oom_score_adj: -500
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: sentiumdb
@@ -90,7 +110,7 @@ services:
   # infra/postgres/app-role.sql. Uses the postgres image only for psql.
   db-init:
     logging: *default-logging
-    image: pgvector/pgvector:pg18-trixie
+    image: pgvector/pgvector:pg18-trixie@sha256:5895949dfcdf308eb0cd31c950c93c14895c77f33fbedfecf1fa511ab1d4bcd2
     environment:
       PGHOST: postgres
       PGUSER: postgres
@@ -165,9 +185,10 @@ services:
   llm:
     logging: *default-logging
     <<: *llama-server
-    command: ["--no-webui", "--metrics", "--models-preset", "/infra/models.ini", "--models-max", "2"]
-    ports:
-      - "127.0.0.1:8090:8080"
+    command: ["--no-webui", "--metrics", "--models-preset", "/infra/models.ini", "--models-max", "${LLM_MODELS_MAX:-2}"]
+    # 0 = no limit. With a limit, a model that does not fit fails to load (Vigil shows it) instead of the host running
+    # out of memory.
+    mem_limit: ${LLM_MEMORY_LIMIT:-0}
     volumes:
       - llm-models:/models:ro
       - ./infra/llm:/infra:ro
@@ -203,8 +224,7 @@ services:
         "--parallel",
         "4",
       ]
-    ports:
-      - "127.0.0.1:8091:8080"
+    mem_limit: ${EMBEDDINGS_MEMORY_LIMIT:-0}
     volumes:
       - llm-models:/models:ro
     healthcheck:
@@ -243,6 +263,9 @@ services:
       ]
     volumes:
       - llm-models:/models:ro
+    networks:
+      - sentium-inference
+    mem_limit: ${SPEECH_MEMORY_LIMIT:-0}
     depends_on:
       models-init:
         condition: service_completed_successfully
@@ -259,6 +282,9 @@ services:
   tts:
     logging: *default-logging
     image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44
+    networks:
+      - sentium-inference
+    mem_limit: ${SPEECH_MEMORY_LIMIT:-0}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8880/health"]
       interval: 10s
@@ -306,6 +332,9 @@ services:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    # Alone with sentium-web on sentium-edge, so only caddy's address is trusted for forwarded headers.
+    networks:
+      - sentium-edge
     depends_on:
       sentium-web:
         condition: service_started
@@ -313,7 +342,8 @@ services:
 
   # The modular monolith: every module in one process, as an unprivileged user with no capabilities. It serves the
   # portal and the API from one origin, over plain HTTP on the internal network only; caddy is its sole public entry.
-  # Forwarded headers make requests read as HTTPS from the client's address.
+  # Forwarded headers make requests read as HTTPS from the client's address - trusted only from sentium-edge, where
+  # caddy is the only other container, so no other container can claim to be some other client.
   sentium-web:
     logging: *default-logging
     build:
@@ -325,15 +355,17 @@ services:
       # Not the superuser: see db-init.
       ConnectionStrings__sentiumdb: Host=postgres;Port=5432;Database=sentiumdb;Username=sentium_app;Password=${POSTGRES_APP_PASSWORD}
       ConnectionStrings__workspace-storage: *storage-connection
+      services__sandbox__http__0: http://sandbox:8080
       Inference__ChatEndpoint: http://llm:8080
       Inference__EmbeddingEndpoint: http://embeddings:8080
       Inference__ApiKey: ${LLM_API_KEY}
+      Inference__ChatSlots: ${INFERENCE_CHAT_SLOTS:-2}
       Inference__DefaultModel: ${SENTIUM_MODEL:-gemma-4-e4b}
       Rag__EmbeddingModelName: ${SENTIUM_EMBEDDING_MODEL:-embeddinggemma-2}
       # "-" (not ":-"): an empty value in .env switches that half of speech off.
       Speech__TranscriptionEndpoint: ${SPEECH_TRANSCRIPTION_ENDPOINT-http://whisper:8080}
       Speech__SynthesisEndpoint: ${SPEECH_SYNTHESIS_ENDPOINT-http://tts:8880}
-      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ForwardedHeaders__KnownNetworks__0: ${EDGE_SUBNET:-172.30.254.0/28}
       DataProtection__KeysPath: /keys
       # "-" (not ":-"): an empty value in .env turns the Backups panel and the Vigil backup probe off.
       Backup__Endpoint: ${BACKUP_ENDPOINT-http://backup:8080}
@@ -345,6 +377,8 @@ services:
       - no-new-privileges:true
     networks:
       - default
+      - sentium-edge
+      - sentium-inference
       - sentium-sandbox
       - sentium-backup
       - sentium-storage
@@ -421,10 +455,20 @@ services:
     restart: "no"
 
 networks:
+  # Caddy and sentium-web only. A fixed subnet, because sentium-web trusts X-Forwarded-For from this subnet alone
+  # (ForwardedHeaders__KnownNetworks); change EDGE_SUBNET only if it collides with a network of yours.
+  sentium-edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.30.254.0/28}
+
   # Internal networks (`internal: true`: no route to the internet) that keep the two privileged sidecars and the
   # object store away from every other container. sentium-sandbox: sentium-web calls the Sandbox.
   # sentium-backup: sentium-web calls the Backup service, which reads postgres. sentium-storage: only sentium-web, the
-  # Sandbox (artifacts) and the Backup service reach the object store.
+  # Sandbox (artifacts) and the Backup service reach the object store. sentium-inference: the model and speech
+  # servers, which see every prompt, recording and reply, with sentium-web as their only peer and no internet.
+  sentium-inference:
+    internal: true
   sentium-sandbox:
     internal: true
   sentium-backup:

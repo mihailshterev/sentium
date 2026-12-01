@@ -20,7 +20,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Page } from "@/shared/ui/page";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 import { WorkflowTimeline } from "../components/workflow-timeline";
 import { ExecuteSidebar, type AttachedFile, type ExecuteMode } from "../components/execute-sidebar";
 
@@ -39,6 +39,7 @@ const PHASE_ORDER: Phase[] = ["IDLE", "PLANNING", "SQUAD", "VALIDATING", "COMPLE
 
 const RUN_HISTORY_KEYS = [workflowRunKeys.all] as const;
 export function AgentOrchestrationView() {
+  const fallbackPoll = useFallbackPollInterval();
   const { workflows: visibleWorkflows } = useWorkflows();
   const userId = useAuthStore((s) => s.user?.sub);
   // A Sovereign sees every member's workflows, but a run acts as its starter and can only use their own.
@@ -90,7 +91,7 @@ export function AgentOrchestrationView() {
     (page, pageSize) => fetchWorkflowRunsPaged(page, pageSize, debouncedRunSearch || undefined),
     {
       enabled: sidebarView === "history",
-      refetchInterval: sidebarView === "history" ? REALTIME_FALLBACK_POLL_MS : undefined,
+      refetchInterval: sidebarView === "history" ? fallbackPoll : undefined,
       keepPrevious: true,
     },
   );

@@ -31,6 +31,13 @@ internal sealed class AssistantController(
     /// The user turn sent when files are attached without any text, so the turn is still recorded and titled.
     /// </summary>
     private const string AttachmentOnlyPrompt = "Please review the attached files.";
+    private const string ConversationBusyMessage = "This conversation is still answering an earlier message.";
+    private const string TooManyTurnsMessage = "Too many replies are already in progress. Wait for one to finish.";
+
+    /// <summary>
+    /// ProblemDetails extension naming the turn a busy conversation is running, so a client can follow it instead.
+    /// </summary>
+    private const string RunningTurnIdExtension = "runningTurnId";
 
     /// <summary>
     /// Queues a chat turn and returns its id; follow it on <c>turns/{turnId}/stream</c> (thoughts, tool calls, text,
@@ -41,6 +48,8 @@ internal sealed class AssistantController(
     [HttpPost("chat")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<AssistantTurnAcceptedResponse>> Chat([FromBody] ChatRequest requestBody, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(requestBody);
@@ -56,7 +65,7 @@ internal sealed class AssistantController(
 
         var prompt = ResolvePrompt(requestBody.Messages, attachments);
 
-        return Accepted(Enqueue(new AssistantTurn
+        return Enqueue(new AssistantTurn
         {
             TurnId = NewTurnId(),
             UserId = userId,
@@ -68,7 +77,7 @@ internal sealed class AssistantController(
             Messages = requestBody.Messages,
             Attachments = attachments,
             WorkspaceId = requestBody.WorkspaceId
-        }));
+        });
     }
 
     /// <summary>
@@ -88,7 +97,7 @@ internal sealed class AssistantController(
             return NotFound();
         }
 
-        return Accepted(Enqueue(new AssistantTurn
+        return Enqueue(new AssistantTurn
         {
             TurnId = NewTurnId(),
             UserId = userId,
@@ -97,7 +106,7 @@ internal sealed class AssistantController(
             ConversationId = pending.ConversationId,
             OriginalUserPrompt = pending.OriginalUserPrompt,
             Approval = new ApprovalDecision(pending, requestBody.Approved)
-        }));
+        });
     }
 
     /// <summary>
@@ -140,11 +149,20 @@ internal sealed class AssistantController(
         return Accepted();
     }
 
-    private AssistantTurnAcceptedResponse Enqueue(AssistantTurn turn)
+    private ActionResult<AssistantTurnAcceptedResponse> Enqueue(AssistantTurn turn)
     {
         streamRelay.Claim(turn.TurnId, turn.UserId);
-        turnQueue.Enqueue(turn);
-        return new AssistantTurnAcceptedResponse(turn.TurnId);
+
+        var admission = turnQueue.Enqueue(turn);
+        return admission.Result switch
+        {
+            TurnAdmissionResult.Accepted => Accepted(new AssistantTurnAcceptedResponse(turn.TurnId)),
+            TurnAdmissionResult.ConversationBusy => Problem(
+                detail: ConversationBusyMessage,
+                statusCode: StatusCodes.Status409Conflict,
+                extensions: new Dictionary<string, object?> { [RunningTurnIdExtension] = admission.RunningTurnId }),
+            _ => Problem(detail: TooManyTurnsMessage, statusCode: StatusCodes.Status429TooManyRequests)
+        };
     }
 
     /// <summary>

@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { Card } from "@/shared/ui/card";
+import { SwitchRow } from "@/shared/ui/form-controls";
+import { useUiStore } from "@/shared/ui/state/ui-store";
 import { PALETTES, type Palette } from "@/shared/ui/state/palettes";
 import { resolveTheme, useThemeStore, type ThemePreference } from "@/shared/ui/state/theme-store";
 import { APPEARANCE_ICON as PaletteIcon, APPEARANCE_SECTION_ID, APPEARANCE_TITLE } from "../catalog/appearance";
@@ -22,6 +24,8 @@ export function AppearanceSection() {
   const palette = useThemeStore((s) => s.palette);
   const setPreference = useThemeStore((s) => s.setPreference);
   const setPalette = useThemeStore((s) => s.setPalette);
+  const animatedBackground = useUiStore((s) => s.animatedBackground);
+  const setAnimatedBackground = useUiStore((s) => s.setAnimatedBackground);
   const mode = resolveTheme(preference);
   const headingId = `settings-${APPEARANCE_SECTION_ID}-title`;
   const modeLabelId = `settings-${APPEARANCE_SECTION_ID}-mode`;
@@ -44,7 +48,8 @@ export function AppearanceSection() {
             {APPEARANCE_TITLE}
           </h2>
           <p className={styles.sectionDescription}>
-            Colour palette and light or dark mode. Saved in this browser and applied straight away.
+            Colour palette, light or dark mode and the animated background. Saved in this browser and applied straight
+            away.
           </p>
         </div>
       </header>
@@ -87,6 +92,15 @@ export function AppearanceSection() {
               />
             ))}
           </div>
+        </div>
+
+        <div className={styles.row}>
+          <SwitchRow
+            label="Animated background"
+            description="Let the starfield behind every page drift. Off, it stays a still image and uses no graphics power."
+            checked={animatedBackground}
+            onChange={(e) => setAnimatedBackground(e.target.checked)}
+          />
         </div>
       </div>
     </Card>

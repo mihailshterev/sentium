@@ -69,7 +69,8 @@ public sealed class PgVectorRepositoryTests(MonolithWebApplicationFactory factor
 
             Assert.Equivalent(new string[] { "shared", "alice" }, await Visible(new KnowledgeScopeFilter(alice)));
             Assert.Equivalent(new string[] { "shared" }, await Visible(new KnowledgeScopeFilter(null)));
-            Assert.Equivalent(new string[] { "shared", "alice", "bob" }, await Visible(null));
+            Assert.Equivalent(new string[] { "shared" }, await Visible(null));
+            Assert.Equivalent(new string[] { "shared", "alice", "bob" }, await Visible(KnowledgeScopeFilter.AllUsers));
 
             var page = await repo.GetPageAsync(collection, scope: new KnowledgeScopeFilter(bob), ct: Ct);
             Assert.Equivalent(new string[] { "shared", "bob" }, page.Select(c => c.Content));

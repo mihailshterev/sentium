@@ -4,12 +4,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Sentium.Praxis.Contracts;
 using Sentium.Praxis.Features.Agents;
-using Sentium.Praxis.Features.Agents.Runtime;
 using Sentium.Praxis.Features.Sentinel;
-using Sentium.Praxis.Features.Tools;
-using Sentium.Praxis.Features.Tools.Timeline;
 using Sentium.Sentinel.Contracts;
 using Sentium.Tempus.Contracts;
+using Sentium.Tempus.Features.AgentTools;
 using Xunit;
 
 namespace Sentium.Tests.Unit.Modules.Praxis.Tools;
@@ -50,7 +48,7 @@ public sealed class SentinelTimelineToolTests
             new GetTimelineOverviewTool(timeline, pdp, clock, NullLogger<GetTimelineOverviewTool>.Instance),
             new ListTimelineTasksTool(timeline, pdp, clock, NullLogger<ListTimelineTasksTool>.Instance),
             new GetTimelineTaskTool(timeline, pdp, clock, NullLogger<GetTimelineTaskTool>.Instance),
-            new ProposeTimelineTaskTool(timeline, Substitute.For<IAgentRoster>(), pdp, clock, NullLogger<ProposeTimelineTaskTool>.Instance),
+            new ProposeTimelineTaskTool(timeline, Substitute.For<IAgentDirectory>(), pdp, clock, NullLogger<ProposeTimelineTaskTool>.Instance),
             new ProposeTimelineEventTool(timeline, pdp, clock, NullLogger<ProposeTimelineEventTool>.Instance),
             new ProposeTaskRescheduleTool(timeline, pdp, clock, NullLogger<ProposeTaskRescheduleTool>.Instance),
             new AddTimelineNoteTool(timeline, pdp, clock, NullLogger<AddTimelineNoteTool>.Instance),

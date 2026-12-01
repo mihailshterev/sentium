@@ -4,7 +4,7 @@ using ModelContextProtocol.Protocol;
 using Sentium.Mcp.Entities;
 using Sentium.Mcp.Features.Runtime;
 using Sentium.Mcp.Features.Servers;
-using Sentium.Praxis.Features.Tools;
+using Sentium.Praxis.Contracts;
 using Xunit;
 
 namespace Sentium.Tests.Unit.Modules.Mcp;

@@ -3,11 +3,10 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Sentium.Locus.Contracts;
+using Sentium.Locus.Features.AgentTools;
 using Sentium.Praxis.Contracts;
 using Sentium.Praxis.Features.Agents;
 using Sentium.Praxis.Features.Sentinel;
-using Sentium.Praxis.Features.Tools;
-using Sentium.Praxis.Features.Tools.Inventory;
 using Sentium.Sentinel.Contracts;
 using Xunit;
 

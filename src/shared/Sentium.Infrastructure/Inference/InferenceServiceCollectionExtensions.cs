@@ -42,12 +42,20 @@ public static class InferenceServiceCollectionExtensions
             o.NetworkTimeout = total;
         });
 
-        return services.AddHttpClient(name, (sp, client) =>
-            {
-                var options = sp.GetRequiredService<IOptions<InferenceOptions>>().Value;
-                client.BaseAddress = endpoint == InferenceEndpoint.Chat ? options.ChatEndpoint : options.EmbeddingEndpoint;
-                client.Timeout = total;
-            })
+        var builder = services.AddHttpClient(name, (sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<InferenceOptions>>().Value;
+            client.BaseAddress = endpoint == InferenceEndpoint.Chat ? options.ChatEndpoint : options.EmbeddingEndpoint;
+            client.Timeout = total;
+        });
+
+        // Outermost, so time spent waiting for a slot never counts against the attempt timeout or the circuit breaker.
+        if (endpoint == InferenceEndpoint.Chat)
+        {
+            builder.AddHttpMessageHandler<InferenceGateHandler>();
+        }
+
+        return builder
             .AddLongRunningResilienceHandler(totalTimeout: total, attemptTimeout: attempt, retries: 0)
             .AddHttpMessageHandler<InferenceApiKeyHandler>();
     }
@@ -66,5 +74,9 @@ public static class InferenceServiceCollectionExtensions
 
         services.TryAddSingleton<IInferenceClientFactory, InferenceClientFactory>();
         services.TryAddTransient<InferenceApiKeyHandler>();
+
+        // One gate for every module's chat client: they all share the same server slots.
+        services.TryAddSingleton<InferenceGate>();
+        services.TryAddTransient<InferenceGateHandler>();
     }
 }

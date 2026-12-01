@@ -31,6 +31,7 @@
     <Project Path="src/modules/Sentium.Orbis/Sentium.Orbis.csproj" />
     <Project Path="src/modules/Sentium.Tempus/Sentium.Tempus.csproj" />
     <Project Path="src/modules/Sentium.Praxis/Sentium.Praxis.csproj" />
+    <Project Path="src/modules/Sentium.Praxis.Contracts/Sentium.Praxis.Contracts.csproj" />
     <Project Path="src/modules/Sentium.Probatio/Sentium.Probatio.csproj" />
     <Project Path="src/modules/Sentium.Registry/Sentium.Registry.csproj" />
     <Project Path="src/modules/Sentium.Scheduling/Sentium.Scheduling.csproj" />

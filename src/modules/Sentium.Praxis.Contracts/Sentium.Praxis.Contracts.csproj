@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The contracts other modules build on without referencing Praxis itself: agent tools (IAgentTool and its policy
+    types, tool names, resource gates), the run context, the agent directory, and the sandbox, evaluation and
+    unattended-run contracts. A module contributes its own agent tools by referencing this project only.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
+  </ItemGroup>
+
+</Project>

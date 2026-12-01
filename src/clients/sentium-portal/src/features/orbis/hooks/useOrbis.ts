@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { orbisKeys, orbisQueries } from "@/features/orbis/api/orbis.queries";
 import { changeDownload, deleteBook, queueDownload, refreshCatalog, rescanLibrary, type DownloadAction } from "@/features/orbis/api/orbis.service";
 import type { CatalogFilter } from "@/features/orbis/types/orbis";
-import { REALTIME_FALLBACK_POLL_MS, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
+import { useFallbackPollInterval, REALTIME_TOPICS, useRealtimeInvalidate } from "@/shared/realtime";
 
 const RESCAN_REFRESH_MS = 2_000;
 const LIBRARY_KEYS = [orbisKeys.all] as const;
@@ -25,8 +25,9 @@ export function useLibraryAvailable() {
 }
 
 export function useBooks(all: boolean, enabled = true) {
+  const fallbackPoll = useFallbackPollInterval();
   useLibraryRealtime();
-  return useQuery({ ...orbisQueries.books(all), enabled, refetchInterval: REALTIME_FALLBACK_POLL_MS });
+  return useQuery({ ...orbisQueries.books(all), enabled, refetchInterval: fallbackPoll });
 }
 
 export function useLibrarySearch(q: string, book?: string) {
@@ -79,8 +80,9 @@ export function useRefreshCatalog() {
 }
 
 export function useDownloads() {
+  const fallbackPoll = useFallbackPollInterval();
   useLibraryRealtime();
-  return useQuery({ ...orbisQueries.downloads(), refetchInterval: REALTIME_FALLBACK_POLL_MS });
+  return useQuery({ ...orbisQueries.downloads(), refetchInterval: fallbackPoll });
 }
 
 export function useQueueDownload() {
