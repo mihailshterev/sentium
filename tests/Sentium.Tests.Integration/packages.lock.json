@@ -1521,6 +1521,20 @@
           "Sentium.Infrastructure": "[1.0.0, )"
         }
       },
+      "sentium.orbis": {
+        "type": "Project",
+        "dependencies": {
+          "Pgvector.EntityFrameworkCore": "[0.3.0, )",
+          "Sentium.Aurora": "[1.0.0, )",
+          "Sentium.Codex": "[1.0.0, )",
+          "Sentium.Core": "[1.0.0, )",
+          "Sentium.Identity": "[1.0.0, )",
+          "Sentium.Infrastructure": "[1.0.0, )",
+          "Sentium.Nuntius": "[1.0.0, )",
+          "Sentium.Registry": "[1.0.0, )",
+          "ZstdSharp.Port": "[0.8.8, )"
+        }
+      },
       "sentium.praxis": {
         "type": "Project",
         "dependencies": {
@@ -1536,6 +1550,7 @@
           "Sentium.Locus": "[1.0.0, )",
           "Sentium.Memoria": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
+          "Sentium.Orbis": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )",
           "Sentium.Sentinel": "[1.0.0, )",
           "Sentium.Tempus": "[1.0.0, )"
@@ -1609,6 +1624,7 @@
           "Sentium.Identity": "[1.0.0, )",
           "Sentium.Infrastructure": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
+          "Sentium.Orbis": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )"
         }
       },
@@ -1626,6 +1642,7 @@
           "Sentium.Mcp": "[1.0.0, )",
           "Sentium.Memoria": "[1.0.0, )",
           "Sentium.Nuntius": "[1.0.0, )",
+          "Sentium.Orbis": "[1.0.0, )",
           "Sentium.Praxis": "[1.0.0, )",
           "Sentium.Probatio": "[1.0.0, )",
           "Sentium.Registry": "[1.0.0, )",
@@ -2154,6 +2171,12 @@
         "requested": "[18.1.0, )",
         "resolved": "18.1.0",
         "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
+      },
+      "ZstdSharp.Port": {
+        "type": "CentralTransitive",
+        "requested": "[0.8.8, )",
+        "resolved": "0.8.8",
+        "contentHash": "UIDFkA5DC3en3tOJ3Mof11yBx9kUQLsaeo/oFdvN6Bbkr9E9+VCqfIadHci8cu+I51K2Sl7XYWVl2R/mA75NBQ=="
       }
     },
     "net10.0/linux-x64": {

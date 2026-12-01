@@ -18,6 +18,12 @@ export function FeaturesStep({ context, answers, errors, update, onNext, onBack 
           onChange={(e) => update({ speechEnabled: e.target.checked })}
         />
         <SwitchRow
+          label="Offline library"
+          description="Wikipedia, Stack Exchange, Gutenberg and maps that keep working without internet. Books are large: a full English Wikipedia is about 110 GB."
+          checked={answers.libraryEnabled}
+          onChange={(e) => update({ libraryEnabled: e.target.checked })}
+        />
+        <SwitchRow
           label="Tool servers in the sandbox"
           description="Lets Sovereigns run stdio MCP servers as hardened containers (see docs/mcp-servers.md). Off is the safe default."
           checked={answers.mcpEnabled}
@@ -39,6 +45,22 @@ export function FeaturesStep({ context, answers, errors, update, onNext, onBack 
             onChange={(e) => update({ sandboxJobsDirectory: e.target.value })}
           />
         </FormField>
+        {answers.libraryEnabled && (
+          <FormField
+            id="setup-library"
+            label="Library folder"
+            hint={`A folder on a large disk for the books (${freeSpace(context.hostFacts?.diskFreeBytes)}). Leave empty to keep them in a Docker volume.`}
+            error={errors.libraryDirectory}
+          >
+            <Input
+              id="setup-library"
+              value={answers.libraryDirectory ?? ""}
+              placeholder="/mnt/data/orbis"
+              invalid={!!errors.libraryDirectory}
+              onChange={(e) => update({ libraryDirectory: e.target.value || null })}
+            />
+          </FormField>
+        )}
       </div>
 
       {isWindows && (
@@ -51,4 +73,8 @@ export function FeaturesStep({ context, answers, errors, update, onNext, onBack 
       <StepFooter onBack={onBack} onContinue={onNext} isBusy={false} />
     </>
   );
+}
+
+function freeSpace(bytes: number | undefined): string {
+  return bytes ? `${Math.floor(bytes / 1024 ** 3)} GB free on the install disk` : "free space unknown";
 }

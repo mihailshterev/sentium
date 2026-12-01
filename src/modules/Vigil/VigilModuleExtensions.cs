@@ -10,6 +10,7 @@ using Sentium.Infrastructure.Inference;
 using Sentium.Infrastructure.Retention;
 using Sentium.Infrastructure.Security;
 using Sentium.Infrastructure.Speech;
+using Sentium.Orbis.Contracts;
 using Sentium.Vigil.Data;
 using Sentium.Vigil.Features.Backups;
 using Sentium.Vigil.Features.DailyBrief;
@@ -146,6 +147,13 @@ public static class VigilModuleExtensions
         var speech = configuration.GetSection(SpeechOptions.SectionName).Get<SpeechOptions>() ?? new SpeechOptions();
         AddSpeechProbe(services, "Speech-to-text", ResourceNames.Whisper, speech.TranscriptionEndpoint);
         AddSpeechProbe(services, "Text-to-speech", ResourceNames.Tts, speech.SynthesisEndpoint);
+
+        // The offline library is optional too; its in-process check covers kiwix-serve, the books and the library disk.
+        if (LibraryAvailability.IsConfigured(configuration))
+        {
+            services.AddSingleton<IHealthProbe>(sp => new HealthCheckProbe(
+                sp.GetRequiredService<HealthCheckService>(), "Library", LibraryAvailability.HealthCheckTag, ComponentKind.Infrastructure));
+        }
     }
 
     /// <summary>

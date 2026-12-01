@@ -12,6 +12,7 @@ internal static class EnvKeys
     public const string HuggingFaceToken = "HF_TOKEN";
     public const string SandboxJobsDirectory = "SANDBOX_JOBS_DIR";
     public const string McpEnabled = "SANDBOX_MCP_ENABLED";
+    public const string LibraryDirectory = "ORBIS_LIBRARY_DIR";
     public const string BackupDestination = "BACKUP_DESTINATION";
     public const string BackupTime = "BACKUP_TIME";
     public const string BackupTimeZone = "BACKUP_TIMEZONE";

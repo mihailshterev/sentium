@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Identity\Sentium.Identity.csproj" />
     <ProjectReference Include="..\Registry\Sentium.Registry.csproj" />
     <ProjectReference Include="..\Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\Orbis\Sentium.Orbis.csproj" />
   </ItemGroup>
 
 </Project>

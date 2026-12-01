@@ -11,6 +11,19 @@ internal static class PostgresTools
     private const string MaintenanceDatabase = "postgres";
     private const string DefaultDatabase = "sentiumdb";
 
+    /// <summary>
+    /// The offline library's intro embeddings (millions of rows, 10-20 GB for a full Wikipedia) and map place names are
+    /// rebuilt from the books and maps themselves, so only their table definitions are dumped; after a restore Orbis
+    /// indexes them again.
+    /// </summary>
+    private static readonly string[] RegenerableTables =
+    [
+        "orbis.article_intros",
+        "orbis.intro_index_progress",
+        "orbis.map_places",
+        "orbis.map_place_indexes",
+    ];
+
     public static string DatabaseName => Environment.GetEnvironmentVariable("PGDATABASE") is { Length: > 0 } name ? name : DefaultDatabase;
 
     /// <summary>
@@ -18,7 +31,10 @@ internal static class PostgresTools
     /// single snapshot, so it is consistent while Sentium is in use.
     /// </summary>
     public static Task DumpAsync(string outputPath, CancellationToken ct)
-        => ProcessRunner.RunAsync("pg_dump", ["--format=custom", "--dbname", DatabaseName, "--file", outputPath], ct);
+        => ProcessRunner.RunAsync("pg_dump", DumpArguments(outputPath), ct);
+
+    internal static string[] DumpArguments(string outputPath)
+        => ["--format=custom", .. RegenerableTables.Select(t => $"--exclude-table-data={t}"), "--dbname", DatabaseName, "--file", outputPath];
 
     /// <summary>
     /// Reads the dump's table of contents; a truncated or corrupt dump fails here.

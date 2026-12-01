@@ -4,6 +4,7 @@ import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { SharedLayoutIndicator } from "@/shared/ui/motion";
 import styles from "./navbar.module.css";
 import { HOME_LINK, NAV_GROUPS, findNavGroup, visibleLinks, type NavGroup, type NavLinkItem } from "./nav-config";
+import { useHiddenNavFeatures } from "./use-hidden-nav-features";
 import { useConversationStore } from "@/features/assistant/state/assistant-conversation-store";
 import { useOrchestrationRunStore } from "@/features/orchestration/state/orchestration-run-store";
 import { useTimelineChatStore } from "@/features/timeline/state/timeline-chat-store";
@@ -110,6 +111,7 @@ function useBusyRoutes(): Set<string> {
 
 export function Navbar() {
   const { isSovereign } = useRole();
+  const hiddenFeatures = useHiddenNavFeatures();
   const { pathname } = useLocation();
   const busyRoutes = useBusyRoutes();
 
@@ -162,7 +164,7 @@ export function Navbar() {
           <NavItem {...HOME_LINK} collapsed={collapsed} busy={false} />
         </div>
         {NAV_GROUPS.map((group) => {
-          const links = visibleLinks(group.links, isSovereign);
+          const links = visibleLinks(group.links, isSovereign, hiddenFeatures);
           if (links.length === 0) {
             return null;
           }

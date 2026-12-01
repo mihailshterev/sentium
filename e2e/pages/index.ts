@@ -21,3 +21,4 @@ export { UsersPage } from "./UsersPage";
 export { SemanticMapPage } from "./SemanticMapPage";
 export { TimelinePage } from "./TimelinePage";
 export { VaultPage } from "./VaultPage";
+export { LibraryPage } from "./LibraryPage";

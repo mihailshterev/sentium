@@ -23,4 +23,10 @@
     <ProjectReference Include="..\..\src\hosts\Sentium.Web\Sentium.Web.csproj" />
   </ItemGroup>
 
+  <!-- The Orbis tests serve a ZIM written by the unit tests' builder through a real kiwix-serve. -->
+  <ItemGroup>
+    <Compile Include="..\Sentium.Tests.Unit\Modules\Orbis\TestZimBuilder.cs" Link="Modules\Orbis\TestZimBuilder.cs" />
+    <Compile Include="..\Sentium.Tests.Unit\Modules\Orbis\TestMapBuilder.cs" Link="Modules\Orbis\TestMapBuilder.cs" />
+  </ItemGroup>
+
 </Project>

@@ -14,5 +14,6 @@ public enum ResourceType
     Inventory,
     Timeline,
     Vault,
+    Library,
     Any
 }

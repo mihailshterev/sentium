@@ -36,11 +36,11 @@ public sealed partial class SetupConfigTests
     [Fact]
     public void ComposePlan_RoundTripsTheOverlays()
     {
-        var composeFile = ComposePlan.ToComposeFile(useGpu: true, speechEnabled: false);
+        var composeFile = ComposePlan.ToComposeFile(useGpu: true, speechEnabled: false, libraryEnabled: true);
 
-        Assert.Equal("docker-compose.yml:docker-compose.gpu.yml:docker-compose.no-speech.yml", composeFile);
-        Assert.Equal((true, false), ComposePlan.Parse(composeFile));
-        Assert.Equal((false, true), ComposePlan.Parse(null));
+        Assert.Equal("docker-compose.yml:docker-compose.gpu.yml:docker-compose.no-speech.yml:docker-compose.orbis.yml", composeFile);
+        Assert.Equal((true, false, true), ComposePlan.Parse(composeFile));
+        Assert.Equal((false, true, false), ComposePlan.Parse(null));
     }
 
     [Fact]
@@ -53,6 +53,8 @@ public sealed partial class SetupConfigTests
             UseGpu = true,
             SpeechEnabled = false,
             McpEnabled = true,
+            LibraryEnabled = true,
+            LibraryDirectory = "/mnt/data/orbis",
             BackupDestination = "/mnt/nas",
             BackupKeepDaily = 14,
         };
@@ -84,6 +86,7 @@ public sealed partial class SetupConfigTests
     [InlineData(nameof(SetupConfig.BackupTime))]
     [InlineData(nameof(SetupConfig.BackupAgeRecipient))]
     [InlineData(nameof(SetupConfig.SandboxJobsDirectory))]
+    [InlineData(nameof(SetupConfig.LibraryDirectory))]
     public void Validator_RejectsWhatEnvWouldMisread(string field)
     {
         var config = field switch
@@ -94,6 +97,7 @@ public sealed partial class SetupConfigTests
             nameof(SetupConfig.BackupDestination) => Valid() with { BackupDestination = "/mnt/${HOME}" },
             nameof(SetupConfig.BackupTime) => Valid() with { BackupTime = "25:00" },
             nameof(SetupConfig.BackupAgeRecipient) => Valid() with { BackupAgeRecipient = "age1short" },
+            nameof(SetupConfig.LibraryDirectory) => Valid() with { LibraryEnabled = true, LibraryDirectory = "/mnt/#library" },
             _ => Valid() with { SandboxJobsDirectory = "relative/path" },
         };
 

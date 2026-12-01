@@ -24,7 +24,7 @@ internal static class SetupConfigMapper
     {
         ArgumentNullException.ThrowIfNull(env);
 
-        var (useGpu, speechEnabled) = ComposePlan.Parse(env.GetValueOrDefault(EnvKeys.ComposeFile));
+        var (useGpu, speechEnabled, libraryEnabled) = ComposePlan.Parse(env.GetValueOrDefault(EnvKeys.ComposeFile));
 
         return new SetupConfig(
             Hostnames: Text(env, EnvKeys.Hostname) ?? DefaultHostname,
@@ -36,6 +36,8 @@ internal static class SetupConfigMapper
             SpeechEnabled: speechEnabled,
             SandboxJobsDirectory: Text(env, EnvKeys.SandboxJobsDirectory) ?? DefaultSandboxJobsDirectory,
             McpEnabled: string.Equals(Text(env, EnvKeys.McpEnabled), "true", StringComparison.OrdinalIgnoreCase),
+            LibraryEnabled: libraryEnabled,
+            LibraryDirectory: Text(env, EnvKeys.LibraryDirectory),
             BackupDestination: Text(env, EnvKeys.BackupDestination),
             BackupTime: Text(env, EnvKeys.BackupTime) ?? DefaultBackupTime,
             BackupTimeZone: Text(env, EnvKeys.BackupTimeZone) ?? DefaultTimeZone,
@@ -60,13 +62,14 @@ internal static class SetupConfigMapper
             [EnvKeys.HuggingFaceToken] = config.HuggingFaceToken?.Trim() ?? string.Empty,
             [EnvKeys.SandboxJobsDirectory] = config.SandboxJobsDirectory.Trim(),
             [EnvKeys.McpEnabled] = config.McpEnabled ? "true" : "false",
+            [EnvKeys.LibraryDirectory] = Blank(config.LibraryDirectory) ? null : config.LibraryDirectory!.Trim(),
             [EnvKeys.BackupDestination] = Blank(config.BackupDestination) ? null : config.BackupDestination!.Trim(),
             [EnvKeys.BackupTime] = config.BackupTime,
             [EnvKeys.BackupTimeZone] = config.BackupTimeZone,
             [EnvKeys.BackupKeepDaily] = config.BackupKeepDaily.ToString(CultureInfo.InvariantCulture),
             [EnvKeys.BackupKeepWeekly] = config.BackupKeepWeekly.ToString(CultureInfo.InvariantCulture),
             [EnvKeys.BackupAgeRecipient] = config.BackupAgeRecipient?.Trim() ?? string.Empty,
-            [EnvKeys.ComposeFile] = ComposePlan.ToComposeFile(config.UseGpu, config.SpeechEnabled),
+            [EnvKeys.ComposeFile] = ComposePlan.ToComposeFile(config.UseGpu, config.SpeechEnabled, config.LibraryEnabled),
             [EnvKeys.ComposePathSeparator] = ComposePlan.Separator,
         };
     }

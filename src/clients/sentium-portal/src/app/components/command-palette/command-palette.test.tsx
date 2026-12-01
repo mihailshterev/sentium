@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router";
 import { CommandPalette } from "./command-palette";
 import { openCommandPalette } from "./open-command-palette";
@@ -14,10 +15,12 @@ function Location() {
 
 const renderPalette = () =>
   render(
-    <MemoryRouter>
-      <CommandPalette />
-      <Location />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <CommandPalette />
+        <Location />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 beforeEach(() => {

@@ -26,6 +26,7 @@ function summarize(answers: SetupConfig): [string, string][] {
     ["Inference", answers.useGpu ? "NVIDIA GPU" : "CPU"],
     ["Voice", answers.speechEnabled ? "on" : "off"],
     ["Sandbox tool servers", answers.mcpEnabled ? "on" : "off"],
+    ["Offline library", answers.libraryEnabled ? (answers.libraryDirectory?.trim() || "Docker volume") : "off"],
     ["Backups", `${answers.backupDestination ?? "./backups"} at ${answers.backupTime} ${answers.backupTimeZone}`],
     ["Retention", `${answers.backupKeepDaily} daily, ${answers.backupKeepWeekly} weekly`],
     ["Encryption", answers.backupAgeRecipient ? "age" : "none"],

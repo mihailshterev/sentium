@@ -34,14 +34,14 @@ public sealed class SettingsSchemaProviderTests
     [Fact]
     public void Catalog_HasNoOtherGroups()
     {
-        Assert.Equal(11, Catalog.All.Count);
+        Assert.Equal(12, Catalog.All.Count);
     }
 
     [Fact]
     public void Sections_ListPersonalBeforeHousehold_InOrder()
     {
         Assert.Equal(
-            ["agents", "calendar", "companion", "evaluations", "daily-brief", "inference", "household-calendar", "security", "access", "mcp", "monitoring"],
+            ["agents", "calendar", "companion", "evaluations", "daily-brief", "inference", "household-calendar", "security", "access", "mcp", "monitoring", "library"],
             _sut.Sections.Select(s => s.Id));
         Assert.All(_sut.Sections.Take(5), s => Assert.Equal(SettingsSchemaProvider.PersonalScope, s.Scope));
         Assert.All(_sut.Sections.Skip(5), s => Assert.Equal(SettingsSchemaProvider.HouseholdScope, s.Scope));

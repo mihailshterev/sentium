@@ -31,6 +31,11 @@ public static class RealtimeTopics
     public const string Schedules = "scheduler.jobs";
     public const string SentinelAudit = "sentinel.audit";
     public const string Vault = "vault";
+
+    /// <summary>
+    /// The offline library's books, catalog or downloads changed (also about every two seconds while a download runs).
+    /// </summary>
+    public const string Library = "library";
     public const string Onboarding = "onboarding";
 
     /// <summary>

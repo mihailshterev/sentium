@@ -4,6 +4,7 @@ using NSubstitute;
 using Sentium.Praxis.Contracts;
 using Sentium.Praxis.Features.Agents;
 using Sentium.Praxis.Features.Learnings;
+using Sentium.Praxis.Features.Tools;
 using Sentium.Sentinel.Contracts;
 using Sentium.Tests.Unit.Modules.Praxis.Support;
 using Xunit;
@@ -119,6 +120,40 @@ public sealed class CompositeAgentFactoryTests
                 r.AgentId == AgentRole.GeneralAssistant && r.SkillName == "guarded_write" &&
                 r.ResourceType == ResourceType.File && r.Action == "Write" && r.Payload!.Contains("quarterly numbers")),
             Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ToolsOfASwitchedOffFeature_AreNotOffered(bool libraryOn)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        _host.Tools.Add(new GuardedWriteTool().CreateFunction());
+        _host.Tools.Add(new LibraryProbeTool().CreateFunction());
+        _host.ToolGates.Add(new FixedGate(ToolResource.Library, libraryOn));
+        _host.Model.Script(new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")));
+
+        var agent = await _host.CreateFactory().CreateAsync(AgentRole.GeneralAssistant, ct: ct);
+        await agent.RunAsync("hello", await agent.CreateSessionAsync(ct), cancellationToken: ct);
+
+        var offered = (_host.Model.Requests[0].Options!.Tools ?? []).Select(t => t.Name).ToList();
+        Assert.Contains("guarded_write", offered);
+        Assert.Equal(libraryOn, offered.Contains("library_probe"));
+    }
+
+    [AgentToolPolicy(Resource = ToolResource.Library, Action = ToolAction.Search)]
+    private sealed class LibraryProbeTool : IAgentTool
+    {
+        public AIFunction CreateFunction() => AgentToolFunction.Create(this, Search, "library_probe", "Searches the library.");
+
+        private static string Search([Description("What to look for.")] string query) => query;
+    }
+
+    private sealed class FixedGate(ToolResource resource, bool open) : IToolResourceGate
+    {
+        public ToolResource Resource => resource;
+
+        public Task<bool> IsOpenAsync(CancellationToken ct) => Task.FromResult(open);
     }
 
     [AgentToolPolicy(Resource = ToolResource.File, Action = ToolAction.Write)]

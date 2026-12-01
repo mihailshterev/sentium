@@ -120,6 +120,26 @@ public sealed class AppHostTests
     }
 
     [Fact]
+    public async Task Kiwix_ShouldBePinnedByDigest_AndBeKnownToWeb()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Sentium_AppHost>(ct);
+        var web = appHost.Resources.OfType<IResourceWithEnvironment>().Single(r => r.Name == ServiceNames.Web);
+
+        // Act
+        var kiwix = appHost.Resources.Single(r => r.Name == ResourceNames.Kiwix);
+        var env = (await ExecutionConfigurationBuilder.Create(web)
+            .WithEnvironmentVariablesConfig()
+            .BuildAsync(new DistributedApplicationExecutionContext(DistributedApplicationOperation.Publish), NullLogger.Instance, ct)).EnvironmentVariables.ToDictionary();
+
+        // Assert - the offline library's server is a supply-chain input too, and Sentium.Web reaches it and the books.
+        Assert.Matches("^[0-9a-f]{64}$", kiwix.Annotations.OfType<ContainerImageAnnotation>().Single().SHA256);
+        Assert.Contains($"{{{ResourceNames.Kiwix}.bindings.http.url}}", Assert.Contains(EnvConfig.Keys.Orbis.KiwixEndpoint, env), StringComparison.Ordinal);
+        Assert.EndsWith(".orbis", Assert.Contains(EnvConfig.Keys.Orbis.LibraryPath, env), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Backup_ShouldReachTheDatabaseAndBlobs_AndBeKnownToWeb()
     {
         // Arrange

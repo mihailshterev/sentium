@@ -18,6 +18,7 @@ const GROUPS: { resource: string; label: string }[] = [
   { resource: "Code", label: "code & scheduling" },
   { resource: "Inventory", label: "inventory" },
   { resource: "Timeline", label: "timeline" },
+  { resource: "Library", label: "library" },
   { resource: "External", label: "external" },
 ];
 

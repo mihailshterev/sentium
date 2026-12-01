@@ -43,7 +43,7 @@ public class MonolithWebApplicationFactory : WebApplicationFactory<Sentium.Web.P
     /// </summary>
     protected virtual bool AuthenticateEveryRequest => true;
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         await _dbContainer.StartAsync();
     }

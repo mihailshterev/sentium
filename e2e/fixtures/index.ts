@@ -23,6 +23,7 @@ import {
   SemanticMapPage,
   TimelinePage,
   VaultPage,
+  LibraryPage,
 } from "../pages/index";
 
 export type AppFixtures = {
@@ -50,6 +51,7 @@ export type AppFixtures = {
   semanticMapPage: SemanticMapPage;
   timelinePage: TimelinePage;
   vaultPage: VaultPage;
+  libraryPage: LibraryPage;
 };
 
 export const test = base.extend<AppFixtures>({
@@ -182,6 +184,9 @@ export const test = base.extend<AppFixtures>({
 
   vaultPage: async ({ page }, use) => {
     await use(new VaultPage(page));
+  },
+  libraryPage: async ({ page }, use) => {
+    await use(new LibraryPage(page));
   },
 });
 

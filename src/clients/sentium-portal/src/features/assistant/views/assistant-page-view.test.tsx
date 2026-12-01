@@ -6,10 +6,12 @@ import type { ConversationMessage } from "@/features/assistant/types/assistant";
 
 const navigate = vi.fn();
 let routeParams: { conversationId?: string } = {};
+let locationState: unknown = null;
 vi.mock("react-router", async (orig) => ({
   ...(await orig<typeof import("react-router")>()),
   useNavigate: () => navigate,
   useParams: () => routeParams,
+  useLocation: () => ({ pathname: "/assistant", search: "", hash: "", key: "default", state: locationState }),
 }));
 
 const storeState: Record<string, unknown> = {};
@@ -82,6 +84,7 @@ beforeEach(() => {
   fetchConversation.mockClear();
   fetchConversation.mockImplementation(() => new Promise(() => {}));
   routeParams = {};
+  locationState = null;
   for (const k of Object.keys(storeState)) delete storeState[k];
   setStore();
 });
@@ -102,6 +105,14 @@ describe("Assistant page", () => {
         (screen.getByPlaceholderText("Ask Sentium Assistant...") as HTMLTextAreaElement).value.length,
       ).toBeGreaterThan(0);
     }
+  });
+
+  it("starts with the draft another page handed over", () => {
+    locationState = { draft: "About the offline library article \"Sofia\": " };
+    renderPage();
+    expect((screen.getByPlaceholderText("Ask Sentium Assistant...") as HTMLTextAreaElement).value).toBe(
+      "About the offline library article \"Sofia\": ",
+    );
   });
 
   it("renders message bubbles when the conversation has messages", () => {

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useLocation, useParams, useNavigate } from "react-router";
 import styles from "../assistant.module.css";
 import { ArrowDown, Loader2, PanelRightClose, PanelRightOpen } from "lucide-react";
 import {
@@ -114,7 +114,9 @@ export function AssistantView() {
   const { conversationId: routeConversationId } = useParams<{ conversationId?: string }>();
   const navigate = useNavigate();
 
-  const [input, setInput] = useState("");
+  // Another page (the library reader) can open a new chat with a prepared question: navigate("/assistant", { state: { draft } }).
+  const location = useLocation();
+  const [input, setInput] = useState(() => draftFrom(location.state));
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [chatWorkspace, setChatWorkspace] = useState<ChatWorkspace | null>(null);
   const [isAtBottom, setIsAtBottom] = useState(true);
@@ -530,4 +532,8 @@ export function AssistantView() {
       />
     </Page>
   );
+}
+
+function draftFrom(state: unknown): string {
+  return typeof state === "object" && state !== null && "draft" in state && typeof state.draft === "string" ? state.draft : "";
 }

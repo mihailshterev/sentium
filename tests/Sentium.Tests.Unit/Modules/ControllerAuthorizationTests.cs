@@ -6,6 +6,7 @@ using Sentium.Identity;
 using Sentium.Locus;
 using Sentium.Mcp;
 using Sentium.Memoria;
+using Sentium.Orbis;
 using Sentium.Nuntius;
 using Sentium.Praxis;
 using Sentium.Probatio;
@@ -36,6 +37,7 @@ public sealed class ControllerAuthorizationTests
         typeof(LocusModuleExtensions).Assembly,
         typeof(TempusModuleExtensions).Assembly,
         typeof(MemoriaModuleExtensions).Assembly,
+        typeof(OrbisModuleExtensions).Assembly,
         typeof(PraxisModuleExtensions).Assembly,
         typeof(SchedulingModuleExtensions).Assembly,
         typeof(McpModuleExtensions).Assembly,

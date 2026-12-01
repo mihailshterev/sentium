@@ -1,0 +1,106 @@
+# Orbis, the offline library: Kiwix ZIM archives (Wikipedia, Stack Exchange, Gutenberg, …) served by kiwix-serve,
+# searchable in the portal and by assistants without internet. The setup wizard adds this file to COMPOSE_FILE in
+# .env when the library is switched on; by hand:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.orbis.yml up -d
+#
+# Books live in ORBIS_LIBRARY_DIR (default: the orbis-library volume). A full English Wikipedia alone is ~110 GB,
+# so point it at a large disk, e.g. ORBIS_LIBRARY_DIR=/mnt/data/orbis (orbis-init prepares it; books copied in by
+# hand must be readable by uid 1001, kiwix-serve's user).
+# Add books on the portal's Library page, or copy .zim files into its books/ folder.
+
+services:
+  # One-shot: prepares the library folder (books/, maps/ and an empty library.xml) and hands the folders - not the
+  # books in them - to sentium-web's user (uid 1654), so a host folder in ORBIS_LIBRARY_DIR works without a manual
+  # chown. Uses the kiwix image (already pinned) for its shell. Idempotent; it never touches existing books.
+  orbis-init:
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: ${LOG_MAX_FILE:-3}
+    image: ghcr.io/kiwix/kiwix-serve:3.8.2@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5
+    user: "0:0"
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        mkdir -p /orbis/books /orbis/maps &&
+        { [ -f /orbis/library.xml ] || echo '<library version="20110515" />' > /orbis/library.xml; } &&
+        chown 1654:1654 /orbis /orbis/books /orbis/maps /orbis/library.xml &&
+        chmod 755 /orbis /orbis/books /orbis/maps
+    volumes:
+      - ${ORBIS_LIBRARY_DIR:-orbis-library}:/orbis
+    network_mode: none
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  # kiwix-serve 3.8.2, pinned by digest. Only on sentium-orbis, an internal network: no published port and no route
+  # from the browser, which reaches the articles through sentium-web's signed-in reader proxy. It reads the library
+  # read-only; sentium-web writes library.xml, which kiwix reloads (--monitorLibrary) and needs to start (it exits
+  # while the file is missing, so it restarts until sentium-web has written it). --urlRootLocation must match
+  # OrbisRoutes.KiwixRoot; --nodatealiases also serves each book without its date, the stable name links use.
+  kiwix:
+    # Same rotation as the base file's x-logging (anchors do not reach across Compose files).
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: ${LOG_MAX_FILE:-3}
+    image: ghcr.io/kiwix/kiwix-serve:3.8.2@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5
+    command:
+      [
+        "--library",
+        "/orbis/library.xml",
+        "--monitorLibrary",
+        "--nodatealiases",
+        "--blockexternal",
+        "--urlRootLocation",
+        "/api/orbis/kiwix",
+        "--threads",
+        "8",
+      ]
+    volumes:
+      - ${ORBIS_LIBRARY_DIR:-orbis-library}:/orbis:ro
+    networks:
+      - sentium-orbis
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      orbis-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/orbis/kiwix/catalog/v2/root.xml"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  sentium-web:
+    environment:
+      Orbis__KiwixEndpoint: http://kiwix:8080
+      Orbis__LibraryPath: /orbis
+    volumes:
+      - ${ORBIS_LIBRARY_DIR:-orbis-library}:/orbis
+    networks:
+      - sentium-orbis
+    depends_on:
+      orbis-init:
+        condition: service_completed_successfully
+
+networks:
+  # sentium-orbis: only sentium-web reaches kiwix-serve.
+  sentium-orbis:
+    internal: true
+
+volumes:
+  orbis-library:

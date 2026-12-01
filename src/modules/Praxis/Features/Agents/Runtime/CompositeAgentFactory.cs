@@ -194,6 +194,8 @@ internal sealed class CompositeAgentFactory(
             }
         }
 
+        candidates = await WithoutClosedResourcesAsync(candidates, ct);
+
         if (allowApprovalTools)
         {
             return [.. candidates];
@@ -205,6 +207,27 @@ internal sealed class CompositeAgentFactory(
         }
 
         return [.. candidates.Where(tool => tool.GetService<ApprovalRequiredAIFunction>() is null)];
+    }
+
+    /// <summary>
+    /// Drops the tools of features switched off at runtime (see <see cref="IToolResourceGate"/>).
+    /// </summary>
+    private async Task<IEnumerable<AITool>> WithoutClosedResourcesAsync(IEnumerable<AITool> tools, CancellationToken ct)
+    {
+        var closed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var gate in serviceProvider.GetServices<IToolResourceGate>())
+        {
+            if (!await gate.IsOpenAsync(ct))
+            {
+                closed.Add(gate.Resource.ToString());
+            }
+        }
+
+        return closed.Count == 0
+            ? tools
+            : tools.Where(tool => tool is not AIFunction function
+                || !AgentToolFunction.TryGetClassification(function, out var resource, out _)
+                || !closed.Contains(resource));
     }
 
     private async Task<IAgent?> ResolveDefinitionAsync(string agentName, Guid? actingUserId, CancellationToken ct)
