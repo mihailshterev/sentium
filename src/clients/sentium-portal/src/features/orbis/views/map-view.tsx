@@ -93,11 +93,11 @@ function MapCanvas({ map }: { map: MapFile }) {
   }, [map.fileName]);
 
   // The engine is made once per map file; a refetched listing (new place count) must not rebuild it.
-  const { url, tileType, minZoom, maxZoom } = map;
+  const { fileName, tileType, minZoom, maxZoom } = map;
   useEffect(() => {
     if (!canvas.current) return;
     const instance = new MapEngine(canvas.current, {
-      url,
+      fileName,
       tileType: TILE_TYPES[tileType],
       minZoom,
       maxZoom,
@@ -110,7 +110,7 @@ function MapCanvas({ map }: { map: MapFile }) {
       instance.destroy();
       engine.current = null;
     };
-  }, [url, tileType, minZoom, maxZoom, initial, navigate]);
+  }, [fileName, tileType, minZoom, maxZoom, initial, navigate]);
 
   // Remember the view in the URL (replace: panning must not flood the history), and load the markers for it.
   useEffect(() => {

@@ -21,8 +21,8 @@ export interface MapViewState {
 }
 
 export interface MapEngineOptions {
-  /** The PMTiles archive, read by HTTP range. */
-  url: string;
+  /** The PMTiles archive in the library's maps folder, read by HTTP range. */
+  fileName: string;
   tileType: number;
   minZoom: number;
   maxZoom: number;
@@ -93,7 +93,7 @@ export class MapEngine {
     this.colors = readMapColors(canvas.parentElement ?? canvas);
     this.pixelRatio = Math.min(2, window.devicePixelRatio || 1);
     this.provider = createTileProvider({
-      url: options.url,
+      fileName: options.fileName,
       tileType: options.tileType,
       maxZoom: options.maxZoom,
       pixelRatio: this.pixelRatio,

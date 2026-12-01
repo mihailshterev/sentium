@@ -83,11 +83,11 @@ public sealed class OrbisDownloadTests(OrbisWebApplicationFactory factory) : ICl
     [Fact]
     public async Task Updates_AreFoundOnlyWhenTheCatalogIsCheckedAndStartedByHand()
     {
-        // An older build of the catalog's book is already on disk (copied in by hand).
-        const string older = "test_en_catalog_nopic_2026-05.zim";
+        // An older build of a catalog book is already on disk (copied in by hand).
+        const string older = "test_en_update_nopic_2026-05.zim";
         await File.WriteAllBytesAsync(
             BookPath(older),
-            OrbisWebApplicationFactory.BuildBook("test_en_catalog", "Catalog test", Guid.Parse("e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b"), "2026-05-01"),
+            OrbisWebApplicationFactory.BuildBook("test_en_update", "Update test", Guid.Parse("e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b"), "2026-05-01"),
             Ct);
         await using (var scope = factory.Services.CreateAsyncScope())
         {
@@ -100,12 +100,12 @@ public sealed class OrbisDownloadTests(OrbisWebApplicationFactory factory) : ICl
 
         var book = (await client.GetFromJsonAsync<List<BookDto>>("/api/orbis/books?all=true", Ct))!.Single(b => b.FileName == older);
         Assert.NotNull(book.Update);
-        Assert.Equal(OrbisWebApplicationFactory.CatalogBookId, book.Update.CatalogEntryId);
+        Assert.Equal(OrbisWebApplicationFactory.UpdateBookId, book.Update.CatalogEntryId);
         Assert.Equal(new DateOnly(2026, 11, 1), book.Update.Date);
         Assert.Null(book.Update.DownloadId);
 
         // Nothing was queued on its own: the update starts when a Sovereign asks.
-        Assert.DoesNotContain((await client.GetFromJsonAsync<List<BookDownloadDto>>("/api/orbis/downloads", Ct))!, d => d.CatalogEntryId == OrbisWebApplicationFactory.CatalogBookId && d.State == DownloadState.Queued);
+        Assert.DoesNotContain((await client.GetFromJsonAsync<List<BookDownloadDto>>("/api/orbis/downloads", Ct))!, d => d.CatalogEntryId == OrbisWebApplicationFactory.UpdateBookId && d.State == DownloadState.Queued);
 
         var queued = await QueueAsync(client, book.Update.CatalogEntryId);
         Assert.True(queued.IsUpdate);
@@ -113,7 +113,7 @@ public sealed class OrbisDownloadTests(OrbisWebApplicationFactory factory) : ICl
         var updating = (await client.GetFromJsonAsync<List<BookDto>>("/api/orbis/books?all=true", Ct))!.Single(b => b.FileName == older);
         Assert.Equal(queued.Id, updating.Update!.DownloadId);
 
-        // Leave the library as the other tests expect it: no download, and no older build of the catalog's book.
+        // Leave the library as the other tests expect it: no download, and no extra book.
         await client.PostAsync($"/api/orbis/downloads/{queued.Id}/cancel", null, Ct);
         (await client.DeleteAsync($"/api/orbis/books/{book.Id}", Ct)).EnsureSuccessStatusCode();
     }
@@ -133,7 +133,7 @@ public sealed class OrbisDownloadTests(OrbisWebApplicationFactory factory) : ICl
         response.EnsureSuccessStatusCode();
         var status = (await response.Content.ReadFromJsonAsync<CatalogStatusDto>(Ct))!;
         Assert.Null(status.LastError);
-        Assert.Equal(2, status.EntryCount);
+        Assert.Equal(3, status.EntryCount);
     }
 
     private static async Task<CatalogEntryDto> FindEntryAsync(HttpClient client, string title)

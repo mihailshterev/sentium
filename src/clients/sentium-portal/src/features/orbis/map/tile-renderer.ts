@@ -4,7 +4,7 @@ import { PmTilesSource, TileType } from "./pmtiles";
 import { paintVectorTile, TILE_SIZE, type LabelCandidate, type SubTile, type TileCanvas } from "./tile-painter";
 
 export interface TileRendererOptions {
-  url: string;
+  fileName: string;
   tileType: number;
   maxZoom: number;
   pixelRatio: number;
@@ -33,7 +33,7 @@ export class TileRenderer {
   constructor(options: TileRendererOptions, createCanvas: (size: number) => TileCanvas) {
     this.options = options;
     this.colors = options.colors;
-    this.source = new PmTilesSource(options.url);
+    this.source = new PmTilesSource(options.fileName);
     this.createCanvas = createCanvas;
   }
 

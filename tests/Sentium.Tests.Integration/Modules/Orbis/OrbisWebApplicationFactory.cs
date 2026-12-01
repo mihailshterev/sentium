@@ -22,9 +22,15 @@ public sealed class OrbisWebApplicationFactory : MonolithWebApplicationFactory
     public const string BookSlug = "test_en_survival";
     public const string CatalogFileName = "test_en_catalog_nopic_2026-11.zim";
     public const string CorruptFileName = "test_en_damaged_nopic_2026-11.zim";
+    public const string UpdateFileName = "test_en_update_nopic_2026-11.zim";
 
     public static readonly Guid CatalogBookId = Guid.Parse("0b9a3c51-1e7e-4d6a-9a43-6c1f0f5f2a11");
     public static readonly Guid CorruptBookId = Guid.Parse("7f3c2a10-5b8d-4e2f-8c61-2d9e4b7a6c33");
+
+    /// <summary>
+    /// The update test's own book, which no other test installs: its outcome must not depend on test order.
+    /// </summary>
+    public static readonly Guid UpdateBookId = Guid.Parse("3d6e8f20-9a1b-4c5d-8e7f-a1b2c3d4e5f6");
 
     private const string KiwixImage = "ghcr.io/kiwix/kiwix-serve:3.8.2@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5";
     private const string KiwixRoot = "/api/orbis/kiwix";
@@ -55,6 +61,8 @@ public sealed class OrbisWebApplicationFactory : MonolithWebApplicationFactory
         var served = (byte[])damaged.Clone();
         served[^40] ^= 0xFF;
         stub.AddBook(CorruptBookId, CorruptFileName, "test_en_damaged", "Damaged test", new DateOnly(2026, 11, 1), damaged, served);
+
+        stub.AddBook(UpdateBookId, UpdateFileName, "test_en_update", "Update test", new DateOnly(2026, 11, 1), BuildBook("test_en_update", "Update test", UpdateBookId));
     }
 
     public byte[] CatalogBookBytes { get; }

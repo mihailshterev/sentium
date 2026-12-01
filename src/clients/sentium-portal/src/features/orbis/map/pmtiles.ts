@@ -146,14 +146,20 @@ export async function decompress(bytes: ArrayBuffer, compression: Compression): 
   return new Response(body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
-/** One archive over HTTP ranges, with its header and directories cached. */
+/** Where Sentium serves the library's map files. */
+const MAPS_PATH = "/api/orbis/maps/";
+
+/**
+ * One map archive of the library, read over HTTP ranges, with its header and directories cached. It is named by file
+ * name, not URL, so it can only ever read Sentium's own map files, whatever a (worker) message hands it.
+ */
 export class PmTilesSource {
   private readonly url: string;
   private header: Promise<{ header: PmTilesHeader; root: DirectoryEntry[] }> | null = null;
   private readonly leaves = new Map<number, Promise<DirectoryEntry[]>>();
 
-  constructor(url: string) {
-    this.url = url;
+  constructor(fileName: string) {
+    this.url = MAPS_PATH + encodeURIComponent(fileName);
   }
 
   /** The (decompressed) bytes of one tile, or null where the archive has none. */
