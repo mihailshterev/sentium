@@ -11,12 +11,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Pgvector.EntityFrameworkCore" />
+    <PackageReference Include="ZstdSharp.Port" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Codex\Sentium.Codex.csproj" />
+    <ProjectReference Include="..\Sentium.Aurora\Sentium.Aurora.csproj" />
+    <ProjectReference Include="..\Sentium.Codex\Sentium.Codex.csproj" />
+    <ProjectReference Include="..\Sentium.Identity\Sentium.Identity.csproj" />
+    <ProjectReference Include="..\Sentium.Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
   </ItemGroup>
 
 </Project>

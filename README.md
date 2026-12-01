@@ -133,7 +133,7 @@ flowchart TB
 
 ### Module layout
 
-Every module is one class library under `src/modules/<Module>`:
+Every module is one class library under `src/modules/Sentium.<Module>`:
 
 ```
 Contracts/                    → the only surface other modules may use (interfaces + DTOs)
@@ -299,7 +299,7 @@ All modules share one PostgreSQL database (`sentiumdb`); each module owns one sc
 
 ```bash
 dotnet ef migrations add <Name> \
-  --project src/modules/<Module> \
+  --project src/modules/Sentium.<Module> \
   --startup-project src/hosts/Sentium.Web \
   --context <Module>DbContext \
   --output-dir Data/Migrations
@@ -388,19 +388,21 @@ src/
     Sentium.Setup/                 # the installer's setup wizard (short-lived, install time only)
     Sentium.E2ESeed/               # baseline data for the Playwright suite (Testing environment only)
   modules/
-    Codex/                         # RAG and the knowledge base
-    Identity/                      # users, roles, session cookie
-    Locus/                         # household inventory (locations, assets, attachments)
-    Mcp/                           # MCP server registry and approved tool catalogue
-    Memoria/                       # Obsidian vault sync, notes and wikilink graph
-    Nuntius/                       # notifications and each user's inbox
-    Praxis/                        # core engine (agents, orchestration, workflows)
-    Probatio/                      # eval suites, evaluations and benchmarks
-    Registry/                      # centralized configuration
-    Scheduling/                    # Quartz scheduler and agent-scheduled jobs
-    Sentinel/                      # Policy Decision Point
-    Tempus/                        # year timeline (tasks, notes, agent proposals)
-    Vigil/                         # health monitoring
+    Sentium.Aurora/                # each user's Daily Brief on Home
+    Sentium.Codex/                 # RAG and the knowledge base
+    Sentium.Identity/              # users, roles, session cookie
+    Sentium.Locus/                 # household inventory (locations, assets, attachments)
+    Sentium.Mcp/                   # MCP server registry and approved tool catalogue
+    Sentium.Memoria/               # Obsidian vault sync, notes and wikilink graph
+    Sentium.Nuntius/               # notifications and each user's inbox
+    Sentium.Orbis/                 # offline library (Kiwix archives) and maps
+    Sentium.Praxis/                # core engine (agents, orchestration, workflows)
+    Sentium.Probatio/              # eval suites, evaluations and benchmarks
+    Sentium.Registry/              # centralized configuration
+    Sentium.Scheduling/            # Quartz scheduler and agent-scheduled jobs
+    Sentium.Sentinel/              # Policy Decision Point
+    Sentium.Tempus/                # year timeline (tasks, notes, agent proposals)
+    Sentium.Vigil/                 # health monitoring
   clients/
     sentium-portal/                # React app (login, welcome flow) and the setup wizard's UI (src/setup)
     sentium-satelles/              # Satelles desktop app (Tauri 2 + Rust)

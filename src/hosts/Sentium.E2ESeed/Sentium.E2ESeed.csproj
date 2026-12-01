@@ -17,10 +17,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\Locus\Sentium.Locus.csproj" />
-    <ProjectReference Include="..\..\modules\Tempus\Sentium.Tempus.csproj" />
-    <ProjectReference Include="..\..\modules\Memoria\Sentium.Memoria.csproj" />
-    <ProjectReference Include="..\..\modules\Praxis\Sentium.Praxis.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Locus\Sentium.Locus.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Tempus\Sentium.Tempus.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Memoria\Sentium.Memoria.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Praxis\Sentium.Praxis.csproj" />
   </ItemGroup>
 
 </Project>

@@ -51,7 +51,7 @@ public sealed class MigrationSnapshotTests
         using var db = Contexts[module]();
 
         Assert.False(db.Database.HasPendingModelChanges(), $"the {module} model changed without a migration; run `dotnet ef migrations add <Name> " +
-            $"--project src/modules/{module} --startup-project src/hosts/Sentium.Web " +
+            $"--project src/modules/Sentium.{module} --startup-project src/hosts/Sentium.Web " +
             $"--context {module}DbContext --output-dir Data/Migrations`");
     }
 }

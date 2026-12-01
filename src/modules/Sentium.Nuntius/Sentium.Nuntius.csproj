@@ -8,14 +8,13 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Microsoft.Extensions.AI.Evaluation.Quality" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Praxis\Sentium.Praxis.csproj" />
-    <ProjectReference Include="..\Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\Sentium.Aurora\Sentium.Aurora.csproj" />
+    <ProjectReference Include="..\Sentium.Identity\Sentium.Identity.csproj" />
   </ItemGroup>
 
 </Project>

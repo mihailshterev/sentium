@@ -21,15 +21,15 @@
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Aurora\Sentium.Aurora.csproj" />
-    <ProjectReference Include="..\Registry\Sentium.Registry.csproj" />
-    <ProjectReference Include="..\Sentinel\Sentium.Sentinel.csproj" />
-    <ProjectReference Include="..\Codex\Sentium.Codex.csproj" />
-    <ProjectReference Include="..\Locus\Sentium.Locus.csproj" />
-    <ProjectReference Include="..\Tempus\Sentium.Tempus.csproj" />
-    <ProjectReference Include="..\Memoria\Sentium.Memoria.csproj" />
-    <ProjectReference Include="..\Orbis\Sentium.Orbis.csproj" />
-    <ProjectReference Include="..\Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\Sentium.Aurora\Sentium.Aurora.csproj" />
+    <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\Sentium.Sentinel\Sentium.Sentinel.csproj" />
+    <ProjectReference Include="..\Sentium.Codex\Sentium.Codex.csproj" />
+    <ProjectReference Include="..\Sentium.Locus\Sentium.Locus.csproj" />
+    <ProjectReference Include="..\Sentium.Tempus\Sentium.Tempus.csproj" />
+    <ProjectReference Include="..\Sentium.Memoria\Sentium.Memoria.csproj" />
+    <ProjectReference Include="..\Sentium.Orbis\Sentium.Orbis.csproj" />
+    <ProjectReference Include="..\Sentium.Nuntius\Sentium.Nuntius.csproj" />
   </ItemGroup>
 
 </Project>
