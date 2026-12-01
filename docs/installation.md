@@ -37,7 +37,7 @@ From a checkout, run `bash install.sh` or `.\install.ps1` instead. The installer
 http://127.0.0.1:8099. The wizard:
 
 1. checks the machine (Docker version, memory, disk, an NVIDIA GPU, busy ports);
-2. asks for the host name and ports, the chat model and GPU, voice and sandbox tool servers, and where backups go;
+2. asks for the host name and ports, the chat model and GPU, voice, the offline library and sandbox tool servers, and where backups go;
 3. writes `.env` with freshly generated secrets (existing secrets are always kept, and the previous file is saved
    as `.env.bak-<time>`), including `COMPOSE_FILE`, so a plain `docker compose up -d` later keeps the same overlays;
 4. has the installer run `docker compose up -d --build` and shows each container, the model download and the log;
@@ -67,6 +67,7 @@ Finish. Run the installer again at any time to change the configuration. On a he
 - [Managing models](#managing-models)
 - [Day-two operations (Compose)](#day-two-operations-compose)
 - [Accounts and data retention](#accounts-and-data-retention)
+- [Offline library (Orbis)](#offline-library-orbis)
 - [Backups](#backups)
 - [Troubleshooting](#troubleshooting)
 - [Aspire vs. Compose parity](#aspire-vs-compose-parity)
@@ -754,6 +755,121 @@ shows how often each learning was recalled, so unused ones can also be deleted b
 database, object storage and logs live). It opens a warning incident at `Vigil__Disk__WarningPercent` (default 90) and
 a critical one at `Vigil__Disk__CriticalPercent` (default 95), and notifies the Sovereigns. Backups in
 `BACKUP_DESTINATION` on another disk are not covered; the Backups panel reports a failed run.
+
+---
+
+## Offline library (Orbis)
+
+Orbis keeps a copy of world knowledge on your own disk: Wikipedia and its sister projects, Stack Exchange,
+Project Gutenberg, DevDocs and anything else published as a [Kiwix](https://kiwix.org) ZIM file, plus offline
+world maps. Once the books are on disk, everything works without internet: the portal's Library page (search
+and reader), the Map page, and the assistants' `library_search`, `library_read` and `library_find_place` tools.
+Internet is only needed to browse the Kiwix catalog, download books and update them.
+
+### Switching it on
+
+The setup wizard has an **Offline library** switch on its Features step. By hand, add the overlay to
+`COMPOSE_FILE` in `.env` and choose where the books go:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.orbis.yml
+ORBIS_LIBRARY_DIR=/mnt/data/orbis   # optional; without it the books live in the orbis-library Docker volume
+```
+
+`docker compose up -d` then starts `orbis-init` (a one-shot that prepares the folder and hands it to
+`sentium-web`'s user, uid 1654) and `kiwix-serve` (pinned by digest, on the internal `sentium-orbis` network
+with no published port). The browser never talks to kiwix-serve: Sentium.Web proxies the article pages behind
+the normal sign-in, with scripts switched off.
+
+Under Aspire (Method A) the library is on by default, kept in `.orbis/` at the repository root; set
+`Orbis__Enabled=false` (or user secrets) to run without it.
+
+### How much disk it needs
+
+Approximate English sizes ("maxi" includes pictures, "nopic" leaves them out):
+
+| Book                                           | Size     |
+| ---------------------------------------------- | -------- |
+| Wikipedia, maxi                                | ~110 GB  |
+| Wikipedia, nopic                               | ~50 GB   |
+| Wiktionary, Wikibooks, Wikisource, Wikivoyage  | ~40 GB   |
+| Stack Overflow + selected Stack Exchange sites | ~100 GB  |
+| Project Gutenberg                              | ~70 GB   |
+| DevDocs, iFixit, WikiMed (medicine)            | ~15 GB   |
+| World map (Protomaps planet `.pmtiles`)        | ~120 GB  |
+
+Plan for 1 TB or more if you want most of it: an update downloads next to the build it replaces, and the old one
+is deleted only after the new one is verified. Vigil warns when less than 20 GB is free on the library disk.
+
+### Adding books
+
+- **From the catalog:** Library → **Manage books** → **Catalog** (Sovereigns only). Filter by language and
+  category, then **Download**. Downloads run one at a time, resume after interruptions and restarts, and are
+  checked against the SHA-256 the Kiwix mirrors publish before the file is added. Progress shows live on the
+  **Downloads** tab; you can pause, resume and cancel.
+- **By hand:** copy `.zim` files into the `books/` folder of the library (from library.kiwix.org, or from a USB
+  drive during an outage). They are picked up by the next scan (every 10 minutes, or **Rescan books**) and
+  shown as "checking" until their built-in checksum has been verified (minutes for a large book); a file that
+  fails is never served. Files copied in by hand must be readable by uid 1001 (`chmod a+r`), the user
+  kiwix-serve runs as. Prefer the catalog: its downloads are also checked against the checksum Kiwix publishes.
+
+To remove a book, use **Delete** on its card under **Manage books** → **Installed**: the file and its search
+index are deleted, and an older build of the same book, if one is on disk, is served instead.
+
+Of two builds of the same book (for example `wikipedia_en_all_maxi_2026-05.zim` and `..._2026-11.zim`) only the
+newest is served; links in answers use the dateless name (`wikipedia_en_all_maxi`), so they survive updates.
+
+### Search by meaning
+
+Besides kiwix's own full-text search, Orbis builds a semantic index of each book's article intros with the
+local embedding model (one vector per article, ~10–20 GB for a full Wikipedia). It runs in the background after
+a book is added; the book card shows its progress. A full Wikipedia takes hours with a GPU and days on a CPU;
+keyword search works from the start. An update of a book only embeds the intros that changed. ZIM files built
+before about 2021 (xz-compressed) are served and searched by keyword, but not indexed by meaning.
+
+### Maps
+
+Copy a [Protomaps](https://protomaps.com) basemap into the library's `maps/` folder: the whole planet from
+`build.protomaps.com`, or a region cut with the `pmtiles` tool, which only downloads the part it needs:
+
+```bash
+docker run --rm -v /mnt/data/orbis/maps:/out protomaps/go-pmtiles:v1.31.2 \
+  extract https://build.protomaps.com/20261127.pmtiles /out/bulgaria.pmtiles --bbox=22.3,41.2,28.7,44.3
+```
+
+The Map page draws it with Sentium's own renderer (no map library, no fonts or icons to fetch) and places every
+library article that has coordinates on it. Within a minute of a map arriving, Orbis reads the names of its places
+(countries, regions, cities, towns, villages and neighbourhoods) so the Map page's **Find a place** box finds them by
+their local or English name (София or Sofia). A country takes seconds; the planet build takes a while, in the
+background. Replacing a map file reads it again; removing it removes its names.
+
+### Updates and integrity checks
+
+Orbis never goes online on its own. To update, open **Manage books** → **Installed** and press **Check for
+updates** while online: it refreshes the Kiwix catalog, and every book with a newer build gets an **Update**
+button. The update downloads next to the current build and replaces it once its checksum matches.
+
+Settings → **Offline library** (Sovereigns):
+
+- **Offline library on**: switch the whole library off (pages, search, the assistants' library tools, scans,
+  downloads, indexing and checks) without touching the books on disk; a running download resumes later from
+  where it stopped. The Library and Map links leave the sidebar while it is off.
+- **Verify books every**: how often each book's built-in checksum is verified (default monthly). A book that fails
+  is taken out of service and the Sovereigns are notified; this never needs the internet.
+- **Download speed limit** and **Keep previous versions** (older builds left on disk after an update).
+
+### Backing the library up
+
+The nightly backup keeps the library's catalogue (which books, their versions and checksums) but not the books,
+and not the semantic index or the map place names, which are rebuilt from the books and maps after a restore. The books can always be downloaded
+again, except during the outage you keep them for: mirror the library folder to a second disk, for example
+
+```bash
+rsync -a --delete /mnt/data/orbis/ /mnt/external/orbis/
+```
+
+and keep a smaller set (WikiMed, a "nopic" Wikipedia) on a phone or laptop with the Kiwix app, since the server
+needs power too.
 
 ---
 

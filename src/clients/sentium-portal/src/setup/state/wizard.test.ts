@@ -13,6 +13,8 @@ const ANSWERS: SetupConfig = {
   speechEnabled: true,
   sandboxJobsDirectory: "/tmp/sentium-sandbox",
   mcpEnabled: false,
+  libraryEnabled: false,
+  libraryDirectory: null,
   backupDestination: null,
   backupTime: "03:00",
   backupTimeZone: "UTC",

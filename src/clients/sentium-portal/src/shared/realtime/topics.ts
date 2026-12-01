@@ -15,6 +15,7 @@ export const REALTIME_TOPICS = {
   schedules: "scheduler.jobs",
   sentinelAudit: "sentinel.audit",
   vault: "vault",
+  library: "library",
   onboarding: "onboarding",
   dailyBrief: "daily-brief",
 } as const;

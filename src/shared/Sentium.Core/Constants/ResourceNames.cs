@@ -32,6 +32,11 @@ public static class ResourceNames
     /// </summary>
     public const string Backup = "backup";
 
+    /// <summary>
+    /// kiwix-serve: serves the Orbis library's ZIM archives on the internal network.
+    /// </summary>
+    public const string Kiwix = "kiwix";
+
     public const string Searxng = "searxng";
     public const string Postgres = "postgres";
     public const string SentiumDb = "sentiumdb";

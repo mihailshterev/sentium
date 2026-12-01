@@ -43,6 +43,15 @@ public static class EnvConfig
             public const string Endpoint = "Backup__Endpoint";
         }
 
+        /// <summary>
+        /// Where Sentium.Web finds kiwix-serve and the library directory (Orbis' <c>OrbisOptions</c>).
+        /// </summary>
+        public static class Orbis
+        {
+            public const string KiwixEndpoint = "Orbis__KiwixEndpoint";
+            public const string LibraryPath = "Orbis__LibraryPath";
+        }
+
         public static class Frontend
         {
             public const string ApiProxyTarget = "API_PROXY_TARGET";

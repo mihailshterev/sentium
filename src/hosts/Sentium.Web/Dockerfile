@@ -21,14 +21,15 @@ RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
-# Data Protection key ring mount point (a named volume copies this directory's ownership on first use).
-RUN mkdir -p /keys && chown "$APP_UID" /keys
+# Mount points for the Data Protection key ring and the Orbis library (a named volume copies the directory's ownership
+# on first use).
+RUN mkdir -p /keys /orbis && chown "$APP_UID" /keys /orbis
 COPY --from=build /app .
 
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
-# The image's unprivileged "app" user: the web process needs no root, only write access to /keys (above).
+# The image's unprivileged "app" user: the web process needs no root, only write access to /keys and /orbis (above).
 USER $APP_UID
 
 ENTRYPOINT ["dotnet", "Sentium.Web.dll"]

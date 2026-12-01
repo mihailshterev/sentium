@@ -120,6 +120,14 @@ var tts = useSpeech
         .WithHttpHealthCheck("/health")
     : null;
 
+var useOrbis = builder.Configuration.GetValue(OrbisConfig.EnabledKey, defaultValue: true);
+
+var orbisLibrary = Path.GetFullPath(
+    builder.Configuration[OrbisConfig.LibraryKey] ?? OrbisConfig.DefaultLibrary,
+    builder.AppHostDirectory);
+
+var kiwix = useOrbis ? AddKiwix() : null;
+
 var useBackup = builder.Configuration.GetValue(BackupConfig.EnabledKey, defaultValue: true);
 
 var backup = useBackup ? AddBackup() : null;
@@ -150,6 +158,13 @@ if (backup is not null)
 {
     web.WithEnvironment(EnvConfig.Keys.Backup.Endpoint, backup.GetEndpoint("http"));
     backup.WithParentRelationship(web);
+}
+
+if (kiwix is not null)
+{
+    web.WithEnvironment(EnvConfig.Keys.Orbis.KiwixEndpoint, kiwix.GetEndpoint("http"))
+        .WithEnvironment(EnvConfig.Keys.Orbis.LibraryPath, orbisLibrary);
+    kiwix.WithParentRelationship(web);
 }
 
 if (whisper is not null && tts is not null)
@@ -197,6 +212,33 @@ builder.AddViteApp(ServiceNames.Frontend, "../../clients/sentium-portal")
     .WithEndpoint("http", e => e.Port = 5173);
 
 builder.Build().Run();
+
+IResourceBuilder<ContainerResource> AddKiwix()
+{
+    // kiwix-serve exits without its manifest; Sentium.Web rewrites it at startup, but the container may start first.
+    if (builder.ExecutionContext.IsRunMode)
+    {
+        Directory.CreateDirectory(Path.Combine(orbisLibrary, "books"));
+        var manifest = Path.Combine(orbisLibrary, "library.xml");
+        if (!File.Exists(manifest))
+        {
+            File.WriteAllText(manifest, "<library version=\"20110515\" />\n");
+        }
+    }
+
+    return builder.AddContainer(ResourceNames.Kiwix, OrbisConfig.Image, OrbisConfig.Tag)
+        .WithImageRegistry(OrbisConfig.Registry)
+        .WithImageSHA256(OrbisConfig.Digest)
+        .WithHttpEndpoint(port: OrbisConfig.HostPort, targetPort: OrbisConfig.ContainerPort, name: "http")
+        .WithBindMount(orbisLibrary, OrbisConfig.ContainerLibraryPath, isReadOnly: true)
+        .WithArgs(
+            "--library", OrbisConfig.ManifestPath,
+            "--monitorLibrary",
+            "--nodatealiases",
+            "--blockexternal",
+            "--urlRootLocation", OrbisConfig.UrlRoot)
+        .WithHttpHealthCheck(OrbisConfig.UrlRoot + "/catalog/v2/root.xml");
+}
 
 IResourceBuilder<ContainerResource> AddBackup()
 {

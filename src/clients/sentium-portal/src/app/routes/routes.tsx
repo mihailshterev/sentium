@@ -13,6 +13,12 @@ import { WorkspaceDetailView as WorkspaceDetail } from "../../features/workspace
 import { AssetDetailView as AssetDetail, InventoryView as Inventory } from "../../features/inventory";
 import { TimelineView as Timeline } from "../../features/timeline";
 import { VaultView as Vault } from "../../features/vault";
+import {
+  BooksView as LibraryBooks,
+  LibraryView as Library,
+  MapView as LibraryMap,
+  ReaderView as LibraryReader,
+} from "../../features/orbis";
 import { UsersView as Users } from "../../features/users";
 import { ProfileView as Profile } from "../../features/profile";
 import { VigilView as Vigil } from "../../features/vigil";
@@ -67,6 +73,11 @@ export const routes: RouteObject[] = [
       { path: "inventory/assets/:assetId", element: <AssetDetail /> },
       { path: "timeline", element: <Timeline /> },
       { path: "vault", element: <Vault /> },
+      { path: "orbis", element: <Library /> },
+      { path: "orbis/books", element: <LibraryBooks /> },
+      { path: "map", element: <LibraryMap /> },
+      { path: "orbis/read/:book", element: <LibraryReader /> },
+      { path: "orbis/read/:book/*", element: <LibraryReader /> },
       { path: "assistant", element: <Assistant /> },
       { path: "assistant/:conversationId", element: <Assistant /> },
       { path: "orchestration", element: <AgentOrchestration /> },

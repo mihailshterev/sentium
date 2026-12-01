@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Sentium.Aurora.Contracts;
 using Sentium.Core.Constants;
 using Sentium.Identity.Contracts;
+using Sentium.Orbis.Contracts;
 using Sentium.Infrastructure.BackgroundWork;
 using Sentium.Infrastructure.Extensions;
 using Sentium.Infrastructure.Inference;
@@ -37,6 +38,7 @@ using Sentium.Praxis.Features.Titles;
 using Sentium.Praxis.Features.Tools;
 using Sentium.Praxis.Features.Tools.Inventory;
 using Sentium.Praxis.Features.Tools.Timeline;
+using Sentium.Praxis.Features.Tools.Library;
 using Sentium.Praxis.Features.Tools.Vault;
 using Sentium.Praxis.Features.Tools.Workspace;
 using Sentium.Praxis.Features.Users;
@@ -155,6 +157,16 @@ public static class PraxisModuleExtensions
         services.AddTransient<IAgentTool, VaultBacklinksTool>();
         services.AddTransient<IAgentTool, RelatedVaultNotesTool>();
         services.AddTransient<IAgentTool, SuggestVaultLinksTool>();
+
+        // Only an installation with an offline library advertises its tools.
+        if (LibraryAvailability.IsConfigured(configuration))
+        {
+            services.AddTransient<IAgentTool, LibraryOverviewTool>();
+            services.AddTransient<IAgentTool, SearchLibraryTool>();
+            services.AddTransient<IAgentTool, ReadLibraryArticleTool>();
+            services.AddTransient<IAgentTool, FindPlaceTool>();
+            services.AddTransient<IToolResourceGate, LibraryToolGate>();
+        }
 
         services.AddScoped<IConversationRepository, ConversationRepository>();
         services.AddScoped<ConversationChatHistoryProvider>();

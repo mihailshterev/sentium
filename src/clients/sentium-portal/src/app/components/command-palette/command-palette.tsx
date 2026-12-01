@@ -10,6 +10,7 @@ import {
   visibleLinks,
   type NavLinkItem,
 } from "../navbar/nav-config";
+import { useHiddenNavFeatures } from "../navbar/use-hidden-nav-features";
 import { COMMAND_PALETTE_SHORTCUT, OPEN_COMMAND_PALETTE_EVENT } from "./open-command-palette";
 import { useConversations } from "@/features/assistant/hooks/useConversations";
 import { useRole } from "@/shared/auth/hooks/useRole";
@@ -64,6 +65,7 @@ export function CommandPalette() {
 function PalettePanel({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const { isSovereign } = useRole();
+  const hiddenFeatures = useHiddenNavFeatures();
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -79,7 +81,7 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
 
   const entries: PaletteEntry[] = [];
   const add = (section: string, links: NavLinkItem[], groupLabel?: string) => {
-    for (const link of visibleLinks(links, isSovereign)) {
+    for (const link of visibleLinks(links, isSovereign, hiddenFeatures)) {
       if (!term || matches(link, term, groupLabel)) {
         entries.push({
           id: `${section}:${link.to}`,

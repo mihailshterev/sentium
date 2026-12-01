@@ -33,6 +33,7 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageVersion Include="PdfPig" Version="0.1.16" />
     <PackageVersion Include="Pgvector.EntityFrameworkCore" Version="0.3.0" />
+    <PackageVersion Include="ZstdSharp.Port" Version="0.8.8" />
 
     <!-- ASP.NET Core -->
     <PackageVersion Include="FluentValidation" Version="12.2.0" />

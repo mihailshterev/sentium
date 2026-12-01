@@ -454,3 +454,6 @@ FodyWeavers.xsd
 # Setup wizard exchange folder and the .env backups it keeps
 /.setup/
 /.env.bak-*
+
+# Orbis offline library (books, maps and kiwix manifest) used by the Aspire AppHost
+/.orbis/

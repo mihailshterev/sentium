@@ -47,6 +47,7 @@ It is built on **.NET 10** as a modular monolith orchestrated by **Aspire**, wit
 | **Household inventory (Locus)**          | A shared location tree (Home → Garage → Shelf) and asset catalogue with search, tags and photo/manual/receipt attachments; items shared with assistants are synced to the knowledge base and answerable through read-only tools ("where is the drill?").                                                             |
 | **Year timeline (Tempus)**               | A private year planner drawn as a glowing path through twelve month nodes: expand a month into a calendar, drag tasks between days or pin them to the month, and let agents read the workload, suggest tasks and moves (which you accept or reject) and leave progress notes.                                        |
 | **Obsidian vault (Memoria)**             | Point the Satelles desktop app at your Obsidian vault and it syncs one way into Sentium: chat with your notes, browse backlinks and an interactive link graph, and let agents search, read and suggest links between notes.                                                                                          |
+| **Offline library (Orbis)**              | Kiwix ZIM archives (Wikipedia, Stack Exchange, Gutenberg, …) and Protomaps world maps on your own disk: search by keyword and meaning, read in the portal, and let agents look things up and find places, all without internet. Books download from the Kiwix catalog with verified checksums; updates are checked and started by hand. |
 | **Notifications (Nuntius)**              | A personal inbox behind a bell in the sidebar: incidents (for Sovereigns), timeline suggestions and finished workflow runs arrive live, and repeats of the same alert fold into one entry instead of flooding it.                                                                                                    |
 | **Security control plane (Sentinel)**    | Every tool call passes a Policy Decision Point that performs rate-limiting and an LLM-based semantic-intent / prompt-injection check, with a fail-closed posture and full forensic audit.                                                                                                                            |
 | **Health monitoring (Vigil)**            | Continuous probing of every module, the sandbox and the infrastructure, incident tracking, a live status stream, and inference metrics (per-model throughput and load, token usage per caller, model loads) kept for 30 days.                                                                                        |
@@ -76,6 +77,7 @@ flowchart TB
         Locus["Locus<br/>(household inventory)"]
         Tempus["Tempus<br/>(year timeline)"]
         Memoria["Memoria<br/>(Obsidian vault)"]
+        Orbis["Orbis<br/>(offline library · maps)"]
         Probatio["Probatio<br/>(evaluations · benchmarks)"]
         Nuntius["Nuntius<br/>(notifications · inbox)"]
         Sentinel["Sentinel<br/>(Policy Decision Point)"]
@@ -83,16 +85,17 @@ flowchart TB
         Vigil["Vigil<br/>(health)"]
     end
 
-    Praxis -->|Contracts| Codex & Sentinel & Registry & Locus & Tempus & Nuntius & Memoria
+    Praxis -->|Contracts| Codex & Sentinel & Registry & Locus & Tempus & Nuntius & Memoria & Orbis
     Mcp -->|Contracts| Praxis & Registry
     Scheduling -->|Contracts| Praxis
     Locus -->|Contracts| Codex
     Tempus -->|Contracts| Nuntius
     Memoria -->|Contracts| Codex & Identity
+    Orbis -->|Contracts| Codex & Registry & Nuntius & Aurora
     Probatio -->|Contracts| Praxis & Registry
     Nuntius -->|Contracts| Identity
     Sentinel -->|Contracts| Registry
-    Vigil -->|Contracts| Registry & Nuntius
+    Vigil -->|Contracts| Registry & Nuntius & Orbis
 
     Praxis -->|X-Internal-Token| Sandbox["Sentium.Sandbox<br/>(hardened Docker exec)"]
 

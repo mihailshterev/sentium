@@ -10,8 +10,9 @@ internal static class ComposePlan
     public const string BaseFile = "docker-compose.yml";
     public const string GpuFile = "docker-compose.gpu.yml";
     public const string NoSpeechFile = "docker-compose.no-speech.yml";
+    public const string LibraryFile = "docker-compose.orbis.yml";
 
-    public static IReadOnlyList<string> Files(bool useGpu, bool speechEnabled)
+    public static IReadOnlyList<string> Files(bool useGpu, bool speechEnabled, bool libraryEnabled = false)
     {
         List<string> files = [BaseFile];
         if (useGpu)
@@ -24,17 +25,24 @@ internal static class ComposePlan
             files.Add(NoSpeechFile);
         }
 
+        if (libraryEnabled)
+        {
+            files.Add(LibraryFile);
+        }
+
         return files;
     }
 
-    public static string ToComposeFile(bool useGpu, bool speechEnabled) => string.Join(Separator, Files(useGpu, speechEnabled));
+    public static string ToComposeFile(bool useGpu, bool speechEnabled, bool libraryEnabled = false)
+        => string.Join(Separator, Files(useGpu, speechEnabled, libraryEnabled));
 
     /// <summary>
-    /// The choices an earlier run of the wizard wrote; a missing value is the plain stack (no GPU, speech on).
+    /// The choices an earlier run of the wizard wrote; a missing value is the plain stack (no GPU, speech on, no
+    /// offline library).
     /// </summary>
-    public static (bool UseGpu, bool SpeechEnabled) Parse(string? composeFile)
+    public static (bool UseGpu, bool SpeechEnabled, bool LibraryEnabled) Parse(string? composeFile)
     {
         var files = (composeFile ?? string.Empty).Split([':', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return (files.Contains(GpuFile), !files.Contains(NoSpeechFile));
+        return (files.Contains(GpuFile), !files.Contains(NoSpeechFile), files.Contains(LibraryFile));
     }
 }

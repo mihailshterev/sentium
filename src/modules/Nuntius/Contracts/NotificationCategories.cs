@@ -10,4 +10,5 @@ public static class NotificationCategories
     public const string DeviceDisk = "device.disk";
     public const string SystemBackup = "system.backup";
     public const string SystemInference = "system.inference";
+    public const string SystemLibrary = "system.library";
 }

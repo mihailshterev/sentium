@@ -16,7 +16,7 @@ export type WizardStep = (typeof STEPS)[number];
 const FIELDS_BY_STEP: Partial<Record<WizardStep, SetupField[]>> = {
   network: ["hostnames", "httpPort", "httpsPort"],
   ai: ["chatModel", "useGpu", "huggingFaceToken"],
-  features: ["speechEnabled", "sandboxJobsDirectory", "mcpEnabled"],
+  features: ["speechEnabled", "sandboxJobsDirectory", "mcpEnabled", "libraryEnabled", "libraryDirectory"],
   backups: ["backupDestination", "backupTime", "backupTimeZone", "backupKeepDaily", "backupKeepWeekly", "backupAgeRecipient"],
 };
 

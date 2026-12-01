@@ -33,4 +33,8 @@ internal static class ToolNames
     public const string VaultBacklinks = "vault_backlinks";
     public const string RelatedVaultNotes = "vault_related";
     public const string SuggestVaultLinks = "vault_suggest_links";
+    public const string LibraryOverview = "library_overview";
+    public const string SearchLibrary = "library_search";
+    public const string ReadLibraryArticle = "library_read";
+    public const string FindPlace = "library_find_place";
 }

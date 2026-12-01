@@ -28,6 +28,7 @@
     <ProjectReference Include="..\Locus\Sentium.Locus.csproj" />
     <ProjectReference Include="..\Tempus\Sentium.Tempus.csproj" />
     <ProjectReference Include="..\Memoria\Sentium.Memoria.csproj" />
+    <ProjectReference Include="..\Orbis\Sentium.Orbis.csproj" />
     <ProjectReference Include="..\Nuntius\Sentium.Nuntius.csproj" />
   </ItemGroup>
 

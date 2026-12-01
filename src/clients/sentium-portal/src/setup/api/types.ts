@@ -9,6 +9,9 @@ export interface SetupConfig {
   speechEnabled: boolean;
   sandboxJobsDirectory: string;
   mcpEnabled: boolean;
+  libraryEnabled: boolean;
+  /** Host folder for the offline library's books; null keeps them in a Docker volume. */
+  libraryDirectory: string | null;
   backupDestination: string | null;
   backupTime: string;
   backupTimeZone: string;

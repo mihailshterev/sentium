@@ -53,6 +53,7 @@ internal sealed class AgentTestHost
     public IAgentRepository Agents { get; } = Substitute.For<IAgentRepository>();
     public IAgentToolOverrideRepository ToolOverrides { get; } = Substitute.For<IAgentToolOverrideRepository>();
     public List<AIFunction> McpTools { get; } = [];
+    public List<IToolResourceGate> ToolGates { get; } = [];
     /// <summary>
     /// Stands in for the MCP kill switch: while false the MCP source yields no tools.
     /// </summary>
@@ -91,6 +92,11 @@ internal sealed class AgentTestHost
         var services = new ServiceCollection();
         services.AddKeyedTransient<IAgent, GeneralAssistant>(AgentRole.GeneralAssistant);
         services.AddKeyedTransient<IAgent, ResearchAnalyst>(AgentRole.ResearchAnalyst);
+        foreach (var gate in ToolGates)
+        {
+            services.AddSingleton(gate);
+        }
+
         var provider = services.BuildServiceProvider();
 
         var toolProvider = Substitute.For<IAgentToolProvider>();

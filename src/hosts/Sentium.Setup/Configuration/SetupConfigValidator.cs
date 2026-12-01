@@ -57,6 +57,11 @@ internal static partial class SetupConfigValidator
             Fail(nameof(SetupConfig.BackupDestination), "Use a plain path without $, #, quotes or line breaks.");
         }
 
+        if (config.LibraryEnabled && !string.IsNullOrWhiteSpace(config.LibraryDirectory) && !HostPath().IsMatch(config.LibraryDirectory))
+        {
+            Fail(nameof(SetupConfig.LibraryDirectory), "Use a plain path without $, #, quotes or line breaks.");
+        }
+
         if (!TimeOfDay().IsMatch(config.BackupTime))
         {
             Fail(nameof(SetupConfig.BackupTime), "Use a 24-hour time such as 03:00.");

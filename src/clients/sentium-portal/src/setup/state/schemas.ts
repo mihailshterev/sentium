@@ -33,6 +33,7 @@ export const aiSchema = z.object({
 
 export const featuresSchema = z.object({
   sandboxJobsDirectory: z.string().regex(/^\/[A-Za-z0-9._/-]*$/, "Use an absolute Linux path such as /tmp/sentium-sandbox"),
+  libraryDirectory: z.string().regex(envSafe, "Use a plain path without $, #, quotes or line breaks").nullable().or(z.literal("")),
 });
 
 export const backupsSchema = z.object({

@@ -10,9 +10,11 @@ import {
   FlaskConical,
   FolderOpen,
   GitBranch,
+  Globe2,
   Home,
   Inbox,
   Library,
+  MapIcon,
   Orbit,
   Package,
   Palette,
@@ -27,6 +29,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+/** An optional feature a link belongs to; its links are hidden while the feature is unavailable. */
+export type NavFeature = "library";
+
 export interface NavLinkItem {
   to: string;
   label: string;
@@ -35,6 +40,7 @@ export interface NavLinkItem {
   icon: LucideIcon;
   end?: boolean;
   sovereignOnly?: boolean;
+  feature?: NavFeature;
 }
 
 export interface NavGroup {
@@ -74,6 +80,8 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Database,
       },
       { to: "/vault", label: "Vault", description: "Your synced Obsidian notes", icon: Library },
+      { to: "/orbis", label: "Library", description: "Offline world knowledge: Wikipedia and more", icon: Globe2, feature: "library" },
+      { to: "/map", label: "Map", description: "The world map, offline, with library articles on it", icon: MapIcon, feature: "library" },
       { to: "/semantic-map", label: "Semantic Map", description: "Explore the embeddings visually", icon: Waypoints },
       { to: "/inventory", label: "Inventory", description: "Household assets and their documents", icon: Package },
     ],
@@ -130,8 +138,8 @@ export const QUICK_ACTIONS: NavLinkItem[] = [
   { to: "/settings/appearance", label: "Change appearance", description: "Theme and colour palette", icon: Palette },
 ];
 
-export function visibleLinks(links: NavLinkItem[], isSovereign: boolean): NavLinkItem[] {
-  return links.filter((link) => !link.sovereignOnly || isSovereign);
+export function visibleLinks(links: NavLinkItem[], isSovereign: boolean, hidden: ReadonlySet<NavFeature> = new Set()): NavLinkItem[] {
+  return links.filter((link) => (!link.sovereignOnly || isSovereign) && !(link.feature && hidden.has(link.feature)));
 }
 
 const matchesPath = (link: NavLinkItem, pathname: string) =>

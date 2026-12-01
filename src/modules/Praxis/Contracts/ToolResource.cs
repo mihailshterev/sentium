@@ -13,5 +13,6 @@ public enum ToolResource
     Inventory,
     Timeline,
     Vault,
+    Library,
     Any
 }

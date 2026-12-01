@@ -37,4 +37,9 @@ public static class SettingsKeys
     /// A user's own Daily Brief preferences: whether it is written each morning, and when.
     /// </summary>
     public const string DailyBrief = "daily-brief";
+
+    /// <summary>
+    /// The household's offline library (Orbis): updates, integrity checks and download bandwidth.
+    /// </summary>
+    public const string Library = "library";
 }

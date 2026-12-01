@@ -10,6 +10,7 @@ using Sentium.Locus;
 using Sentium.Mcp;
 using Sentium.Memoria;
 using Sentium.Nuntius;
+using Sentium.Orbis;
 using Sentium.Praxis;
 using Sentium.Probatio;
 using Sentium.Registry;
@@ -40,6 +41,7 @@ internal static class SentiumModules
         new(typeof(LocusModuleExtensions), b => b.AddLocusModule(), a => a.InitializeLocusModuleAsync()),
         new(typeof(TempusModuleExtensions), b => b.AddTempusModule(), a => a.InitializeTempusModuleAsync()),
         new(typeof(MemoriaModuleExtensions), b => b.AddMemoriaModule(), a => a.InitializeMemoriaModuleAsync()),
+        new(typeof(OrbisModuleExtensions), b => b.AddOrbisModule(), a => a.InitializeOrbisModuleAsync()),
         new(typeof(PraxisModuleExtensions), b => b.AddPraxisModule(), a => a.InitializePraxisModuleAsync()),
         new(typeof(SchedulingModuleExtensions), b => b.AddSchedulingModule()),
         new(typeof(McpModuleExtensions), b => b.AddMcpModule(), a => a.InitializeMcpModuleAsync()),
