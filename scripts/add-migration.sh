@@ -19,11 +19,12 @@ usage() {
   exit 2
 }
 
-# Modules that own a DbContext, by folder name (src/modules/<Module>/Data/<Module>DbContext.cs).
+# Modules that own a DbContext, by name (src/modules/Sentium.<Module>/Data/<Module>DbContext.cs).
 modules_with_context() {
-  local context
+  local context folder
   for context in "$REPO_ROOT"/src/modules/*/Data/*DbContext.cs; do
-    basename "$(dirname "$(dirname "$context")")"
+    folder=$(basename "$(dirname "$(dirname "$context")")")
+    echo "${folder#Sentium.}"
   done
 }
 
@@ -66,12 +67,12 @@ cd "$REPO_ROOT"
 
 step "Adding migration $migration_name to ${module}DbContext"
 dotnet ef migrations add "$migration_name" \
-  --project "src/modules/$module" \
+  --project "src/modules/Sentium.$module" \
   --startup-project "$STARTUP_PROJECT" \
   --context "${module}DbContext" \
   --output-dir Data/Migrations
 
-ok "Created src/modules/$module/Data/Migrations/*_$migration_name.cs"
+ok "Created src/modules/Sentium.$module/Data/Migrations/*_$migration_name.cs"
 echo "Review the generated Up/Down methods before committing."
 
 if [[ $run_tests == true ]]; then

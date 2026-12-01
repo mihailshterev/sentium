@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -13,9 +13,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Aurora\Sentium.Aurora.csproj" />
-    <ProjectReference Include="..\Nuntius\Sentium.Nuntius.csproj" />
-    <ProjectReference Include="..\Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\Sentium.Aurora\Sentium.Aurora.csproj" />
+    <ProjectReference Include="..\Sentium.Identity\Sentium.Identity.csproj" />
+    <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\Sentium.Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\Sentium.Orbis\Sentium.Orbis.csproj" />
   </ItemGroup>
 
 </Project>

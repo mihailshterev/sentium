@@ -15,21 +15,21 @@
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
     <ProjectReference Include="..\Sentium.E2ESeed\Sentium.E2ESeed.csproj" />
-    <ProjectReference Include="..\..\modules\Identity\Sentium.Identity.csproj" />
-    <ProjectReference Include="..\..\modules\Registry\Sentium.Registry.csproj" />
-    <ProjectReference Include="..\..\modules\Nuntius\Sentium.Nuntius.csproj" />
-    <ProjectReference Include="..\..\modules\Aurora\Sentium.Aurora.csproj" />
-    <ProjectReference Include="..\..\modules\Sentinel\Sentium.Sentinel.csproj" />
-    <ProjectReference Include="..\..\modules\Codex\Sentium.Codex.csproj" />
-    <ProjectReference Include="..\..\modules\Locus\Sentium.Locus.csproj" />
-    <ProjectReference Include="..\..\modules\Tempus\Sentium.Tempus.csproj" />
-    <ProjectReference Include="..\..\modules\Memoria\Sentium.Memoria.csproj" />
-    <ProjectReference Include="..\..\modules\Orbis\Sentium.Orbis.csproj" />
-    <ProjectReference Include="..\..\modules\Praxis\Sentium.Praxis.csproj" />
-    <ProjectReference Include="..\..\modules\Mcp\Sentium.Mcp.csproj" />
-    <ProjectReference Include="..\..\modules\Probatio\Sentium.Probatio.csproj" />
-    <ProjectReference Include="..\..\modules\Scheduling\Sentium.Scheduling.csproj" />
-    <ProjectReference Include="..\..\modules\Vigil\Sentium.Vigil.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Identity\Sentium.Identity.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Nuntius\Sentium.Nuntius.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Aurora\Sentium.Aurora.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Sentinel\Sentium.Sentinel.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Codex\Sentium.Codex.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Locus\Sentium.Locus.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Tempus\Sentium.Tempus.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Memoria\Sentium.Memoria.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Orbis\Sentium.Orbis.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Praxis\Sentium.Praxis.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Mcp\Sentium.Mcp.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Probatio\Sentium.Probatio.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Scheduling\Sentium.Scheduling.csproj" />
+    <ProjectReference Include="..\..\modules\Sentium.Vigil\Sentium.Vigil.csproj" />
   </ItemGroup>
 
 </Project>

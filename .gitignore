@@ -445,7 +445,7 @@ FodyWeavers.xsd
 /backups/
 # infra/backup holds the restore script, not Visual Studio backup files (the Backup*/ rule above)
 !/infra/backup/
-!/src/modules/Vigil/Features/Backups/
+!/src/modules/Sentium.Vigil/Features/Backups/
 !/tests/Sentium.Tests.Unit/Modules/Backup/
 
 # Load test output (load/README.md)

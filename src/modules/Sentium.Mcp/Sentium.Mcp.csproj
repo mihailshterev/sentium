@@ -11,15 +11,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Markdig" />
-    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="ModelContextProtocol.Core" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Codex\Sentium.Codex.csproj" />
-    <ProjectReference Include="..\Identity\Sentium.Identity.csproj" />
+    <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\Sentium.Praxis\Sentium.Praxis.csproj" />
   </ItemGroup>
 
 </Project>

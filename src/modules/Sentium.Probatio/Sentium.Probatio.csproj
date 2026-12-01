@@ -8,21 +8,14 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Pgvector.EntityFrameworkCore" />
-    <PackageReference Include="ZstdSharp.Port" />
+    <PackageReference Include="Microsoft.Extensions.AI.Evaluation.Quality" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Aurora\Sentium.Aurora.csproj" />
-    <ProjectReference Include="..\Codex\Sentium.Codex.csproj" />
-    <ProjectReference Include="..\Identity\Sentium.Identity.csproj" />
-    <ProjectReference Include="..\Nuntius\Sentium.Nuntius.csproj" />
-    <ProjectReference Include="..\Registry\Sentium.Registry.csproj" />
+    <ProjectReference Include="..\Sentium.Praxis\Sentium.Praxis.csproj" />
+    <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
   </ItemGroup>
 
 </Project>

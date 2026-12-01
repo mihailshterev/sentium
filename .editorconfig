@@ -163,7 +163,7 @@ trim_trailing_whitespace = true
 insert_final_newline = true
 charset = utf-8
 # Built-in skill scripts are private [AgentSkillScript] methods discovered by reflection.
-[src/modules/Praxis/Features/Skills/BuiltIn/*.cs]
+[src/modules/Sentium.Praxis/Features/Skills/BuiltIn/*.cs]
 dotnet_diagnostic.IDE0051.severity = none
 
 # EF migrations and snapshots are generated; analyzers must not flag them.

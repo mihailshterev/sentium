@@ -11,16 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Quartz.Extensions.Hosting" />
-    <PackageReference Include="Quartz.Serialization.SystemTextJson" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\shared\Sentium.Core\Sentium.Core.csproj" />
     <ProjectReference Include="..\..\shared\Sentium.Infrastructure\Sentium.Infrastructure.csproj" />
-    <ProjectReference Include="..\Aurora\Sentium.Aurora.csproj" />
-    <ProjectReference Include="..\Registry\Sentium.Registry.csproj" />
-    <ProjectReference Include="..\Praxis\Sentium.Praxis.csproj" />
+    <ProjectReference Include="..\Sentium.Identity\Sentium.Identity.csproj" />
+    <ProjectReference Include="..\Sentium.Registry\Sentium.Registry.csproj" />
   </ItemGroup>
 
 </Project>
