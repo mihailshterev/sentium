@@ -3,8 +3,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <AspireVersion>13.6.5</AspireVersion>
-    <EntityFrameworkCoreVersion>10.0.15</EntityFrameworkCoreVersion>
-    <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
+    <EntityFrameworkCoreVersion>10.0.16</EntityFrameworkCoreVersion>
+    <AspNetCoreVersion>10.0.16</AspNetCoreVersion>
     <AgentFrameworkVersion>1.28.0</AgentFrameworkVersion>
   </PropertyGroup>
 
