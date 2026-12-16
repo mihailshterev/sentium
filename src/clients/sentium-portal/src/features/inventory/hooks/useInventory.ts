@@ -111,3 +111,9 @@ export function useTaxonomy() {
     categories: categories.data ?? [],
   };
 }
+
+/** The JSON export behind the printable view: a snapshot, so it is not refetched when the window regains focus. */
+export function useInventoryExport(filters: AssetFilters, includePrivate: boolean) {
+  const query = useQuery({ ...inventoryQueries.export(filters, includePrivate), refetchOnWindowFocus: false });
+  return { data: query.data ?? null, isLoading: query.isLoading, error: query.error };
+}

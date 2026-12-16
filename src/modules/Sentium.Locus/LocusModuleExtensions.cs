@@ -6,6 +6,7 @@ using Sentium.Locus.Features.Agents;
 using Sentium.Locus.Features.AgentTools;
 using Sentium.Locus.Features.Assets;
 using Sentium.Locus.Features.Attachments;
+using Sentium.Locus.Features.Export;
 using Sentium.Locus.Features.Knowledge;
 using Sentium.Locus.Features.Locations;
 using Sentium.Praxis.Contracts;
@@ -32,6 +33,11 @@ public static class LocusModuleExtensions
         services.AddScoped<IAssetService, AssetService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
         services.AddSingleton<IAttachmentStore, BlobAttachmentStore>();
+
+        services.AddScoped<IInventoryExportService, InventoryExportService>();
+        services.AddSingleton<IInventoryExportWriter, XlsxInventoryExportWriter>();
+        services.AddSingleton<IInventoryExportWriter, CsvInventoryExportWriter>();
+        services.AddSingleton<IInventoryExportWriter, JsonInventoryExportWriter>();
 
         services.AddSingleton<KnowledgeSyncSignal>();
         services.AddScoped<KnowledgeSyncOutbox>();

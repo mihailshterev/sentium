@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import * as hooks from "../hooks/useInventory";
 import { asset, assetSummary, loc } from "../test-fixtures";
@@ -124,6 +124,32 @@ describe("inventory views", () => {
 
     expect(screen.getByRole("dialog", { name: "New asset" })).toBeInTheDocument();
     expect(screen.getByLabelText("Kept at")).toHaveValue("garage");
+  });
+
+  it("exports the filtered assets from the Export dialog", () => {
+    renderAt("/inventory?location=garage&tag=power");
+
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Export inventory" });
+    const href = new URL(within(dialog).getByRole("link", { name: /Download/ }).getAttribute("href")!, "http://x");
+    expect(href.searchParams.get("locationId")).toBe("garage");
+    expect(href.searchParams.getAll("tag")).toEqual(["power"]);
+  });
+
+  it("disables Export while nothing matches", () => {
+    vi.mocked(hooks.useAssetSearch).mockReturnValue({
+      assets: [],
+      totalCount: 0,
+      isLoading: false,
+      isError: false,
+      hasMore: false,
+      loadMore: vi.fn(),
+      isLoadingMore: false,
+    } as never);
+    renderAt("/inventory");
+
+    expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
   });
 
   it("shows an empty state when there are no locations", () => {

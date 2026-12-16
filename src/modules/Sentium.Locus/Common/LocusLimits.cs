@@ -28,6 +28,8 @@ internal static class LocusLimits
     public const long MaxAttachmentBytes = 25L * 1024 * 1024;
     public const int MaxAttachmentsPerAsset = 30;
 
+    public const int MaxExportAssets = 10_000;
+
     public const int UserNameMax = 256;
     public const int SyncErrorMax = 1024;
 }
