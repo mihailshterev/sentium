@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Sentium.Core.Text;
 using Sentium.Locus.Common;
 using Sentium.Locus.Entities;
 using Sentium.Locus.Features.Locations;
@@ -61,6 +62,53 @@ internal static class AssetSearch
         }
 
         return builder.Append('%').ToString();
+    }
+
+    /// <summary>
+    /// Applies every filter of <paramref name="filters"/> (paging and sort excluded). The asset list and the
+    /// export both go through here, so an export always holds exactly what the list shows.
+    /// </summary>
+    public static IQueryable<Asset> ApplyFilters(IQueryable<Asset> query, AssetSearchQuery filters, LocationTree tree)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(filters);
+        ArgumentNullException.ThrowIfNull(tree);
+
+        if (filters.LocationId is { } locationId)
+        {
+            var locationIds = filters.IncludeSubLocations ? tree.GetSubtreeIds(locationId).ToList() : [locationId];
+            query = query.Where(a => locationIds.Contains(a.LocationId));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filters.Category))
+        {
+            var category = filters.Category.Trim();
+            query = query.Where(a => a.Category == category);
+        }
+
+        foreach (var tag in TagNormalizer.Normalize(filters.Tags))
+        {
+            query = query.Where(a => a.Tags.Contains(tag));
+        }
+
+        if (filters.AgentAccessible is { } accessible)
+        {
+            query = query.Where(a => a.IsAgentAccessible == accessible);
+        }
+
+        return ApplyTerms(query, ParseTerms(filters.Q), tree);
+    }
+
+    public static IOrderedQueryable<Asset> ApplySort(IQueryable<Asset> query, AssetSort sort)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        return sort switch
+        {
+            AssetSort.Updated => query.OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Id),
+            AssetSort.Created => query.OrderByDescending(a => a.CreatedAt).ThenBy(a => a.Id),
+            _ => query.OrderBy(a => a.DisplayName).ThenBy(a => a.Id)
+        };
     }
 
     /// <summary>

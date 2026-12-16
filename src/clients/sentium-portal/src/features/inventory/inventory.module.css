@@ -375,6 +375,73 @@
   line-height: var(--leading-normal);
 }
 
+.exportFormats {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.exportFormat {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+
+  &:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+
+  & input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+}
+
+.exportFormatIcon {
+  display: inline-flex;
+  color: var(--accent);
+
+  & svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.exportFormatText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+
+  & strong {
+    color: var(--text-primary);
+    font-weight: var(--fw-medium);
+  }
+
+  & span {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+}
+
 /* ---------- Asset detail ---------- */
 
 .detailLayout {

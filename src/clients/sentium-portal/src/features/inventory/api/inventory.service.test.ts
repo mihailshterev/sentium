@@ -93,4 +93,26 @@ describe("inventory service", () => {
       "/api/locus/assets/a/attachments/b/content?download=true",
     );
   });
+
+  it("builds export links with the list filters, the format and the private opt-in", () => {
+    const filters = { q: "drill", locationId: "loc-1", tags: ["power"], sort: "Name" as const };
+
+    const plain = new URL(api.exportUrl(filters, "xlsx"), "http://x");
+    const withPrivate = new URL(api.exportUrl(filters, "csv", true), "http://x");
+
+    expect(plain.pathname).toBe("/api/locus/export");
+    expect(plain.searchParams.get("format")).toBe("xlsx");
+    expect(plain.searchParams.get("q")).toBe("drill");
+    expect(plain.searchParams.getAll("tag")).toEqual(["power"]);
+    expect(plain.searchParams.has("includePrivate")).toBe(false);
+    expect(plain.searchParams.has("page")).toBe(false);
+    expect(withPrivate.searchParams.get("format")).toBe("csv");
+    expect(withPrivate.searchParams.get("includePrivate")).toBe("true");
+  });
+
+  it("fetches the JSON export for the printable view", async () => {
+    await api.fetchInventoryExport({ category: "Tools" }, true);
+
+    expect(client.get).toHaveBeenCalledWith("/locus/export?category=Tools&format=json&includePrivate=true");
+  });
 });

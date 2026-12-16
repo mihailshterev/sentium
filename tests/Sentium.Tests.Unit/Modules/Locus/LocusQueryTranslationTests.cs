@@ -57,4 +57,21 @@ public sealed class LocusQueryTranslationTests : IDisposable
         // array containment can use the GIN index
         Assert.Contains("a.\"Tags\" @>", sql, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Filters_CombineLocationSubtreeCategoryTagsAndSharing()
+    {
+        var home = Guid.NewGuid();
+        var garage = Guid.NewGuid();
+        var tree = new LocationTree([new LocationNode(home, null, "Home"), new LocationNode(garage, home, "Garage")]);
+        var filters = new AssetSearchQuery { LocationId = home, Category = "Tools", Tags = ["DIY"], AgentAccessible = true };
+
+        var sql = AssetSearch.ApplySort(AssetSearch.ApplyFilters(_db.Assets, filters, tree), AssetSort.Name).ToQueryString();
+
+        Assert.Contains("\"LocationId\" = ANY", sql, StringComparison.Ordinal);
+        Assert.Contains("\"Category\" =", sql, StringComparison.Ordinal);
+        Assert.Contains("\"Tags\" @>", sql, StringComparison.Ordinal);
+        Assert.Contains("\"IsAgentAccessible\"", sql, StringComparison.Ordinal);
+        Assert.Contains("ORDER BY a.\"DisplayName\"", sql, StringComparison.Ordinal);
+    }
 }

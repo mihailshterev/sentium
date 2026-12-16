@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { fetchAsset, fetchCategories, fetchLocations, fetchTags } from "./inventory.service";
+import { fetchAsset, fetchCategories, fetchInventoryExport, fetchLocations, fetchTags } from "./inventory.service";
 import type { AssetFilters } from "../types/inventory";
 
 export const inventoryKeys = {
@@ -9,6 +9,8 @@ export const inventoryKeys = {
   asset: (id: string) => [...inventoryKeys.all, "asset", id] as const,
   tags: () => [...inventoryKeys.all, "tags"] as const,
   categories: () => [...inventoryKeys.all, "categories"] as const,
+  export: (filters: AssetFilters, includePrivate: boolean) =>
+    [...inventoryKeys.all, "export", filters, includePrivate] as const,
 };
 
 export const inventoryQueries = {
@@ -16,4 +18,9 @@ export const inventoryQueries = {
   asset: (id: string) => queryOptions({ queryKey: inventoryKeys.asset(id), queryFn: () => fetchAsset(id) }),
   tags: () => queryOptions({ queryKey: inventoryKeys.tags(), queryFn: () => fetchTags() }),
   categories: () => queryOptions({ queryKey: inventoryKeys.categories(), queryFn: () => fetchCategories() }),
+  export: (filters: AssetFilters, includePrivate: boolean) =>
+    queryOptions({
+      queryKey: inventoryKeys.export(filters, includePrivate),
+      queryFn: () => fetchInventoryExport(filters, includePrivate),
+    }),
 };

@@ -1,4 +1,4 @@
-import { client } from "@/shared/api/client";
+import { BASE_URL, client } from "@/shared/api/client";
 import { pathIn, withQuery } from "@/shared/api/url";
 import type { PagedResponse } from "@/shared/types/pagination";
 import type {
@@ -7,6 +7,8 @@ import type {
   AssetSummary,
   Attachment,
   AttachmentKind,
+  ExportFormat,
+  InventoryExport,
   InventoryLocation,
   SaveAssetPayload,
   SaveLocationPayload,
@@ -27,7 +29,8 @@ export const updateLocation = (id: string, payload: SaveLocationPayload): Promis
 export const deleteLocation = (id: string, moveContentsTo?: string | null): Promise<void> =>
   client.delete<void>(withQuery(url`/locations/${id}`, { moveContentsTo }));
 
-export function buildAssetQuery(filters: AssetFilters, page: number, pageSize: number): string {
+/** The asset filters as API query parameters; the asset list and the export take the same ones. */
+export function buildFilterParams(filters: AssetFilters): URLSearchParams {
   const params = new URLSearchParams();
   const q = filters.q?.trim();
   if (q) params.set("q", q);
@@ -39,10 +42,29 @@ export function buildAssetQuery(filters: AssetFilters, page: number, pageSize: n
   for (const tag of filters.tags ?? []) params.append("tag", tag);
   if (filters.agentAccessible != null) params.set("agentAccessible", String(filters.agentAccessible));
   if (filters.sort && filters.sort !== "Name") params.set("sort", filters.sort);
+  return params;
+}
+
+export function buildAssetQuery(filters: AssetFilters, page: number, pageSize: number): string {
+  const params = buildFilterParams(filters);
   params.set("page", String(page));
   params.set("pageSize", String(pageSize));
   return params.toString();
 }
+
+function buildExportQuery(filters: AssetFilters, format: ExportFormat, includePrivate: boolean): string {
+  const params = buildFilterParams(filters);
+  params.set("format", format);
+  if (includePrivate) params.set("includePrivate", "true");
+  return params.toString();
+}
+
+/** Download link for an export; a plain link works because the session cookie authenticates it. */
+export const exportUrl = (filters: AssetFilters, format: ExportFormat, includePrivate = false): string =>
+  `${BASE_URL}${BASE}/export?${buildExportQuery(filters, format, includePrivate)}`;
+
+export const fetchInventoryExport = (filters: AssetFilters, includePrivate = false): Promise<InventoryExport> =>
+  client.get<InventoryExport>(`${BASE}/export?${buildExportQuery(filters, "json", includePrivate)}`);
 
 export const searchAssets = (filters: AssetFilters, page = 1, pageSize = 30): Promise<PagedResponse<AssetSummary>> =>
   client.get<PagedResponse<AssetSummary>>(`${BASE}/assets?${buildAssetQuery(filters, page, pageSize)}`);

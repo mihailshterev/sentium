@@ -28,6 +28,10 @@ const WorkspaceDetail = page(
 );
 const Inventory = page(() => import("../../features/inventory/views/inventory-view"), (m) => m.InventoryView);
 const AssetDetail = page(() => import("../../features/inventory/views/asset-detail-view"), (m) => m.AssetDetailView);
+const InventoryPrint = page(
+  () => import("../../features/inventory/views/inventory-print-view"),
+  (m) => m.InventoryPrintView,
+);
 const Timeline = page(() => import("../../features/timeline/views/timeline-view"), (m) => m.TimelineView);
 const Vault = page(() => import("../../features/vault/views/vault-view"), (m) => m.VaultView);
 const Library = page(() => import("../../features/orbis/views/library-view"), (m) => m.LibraryView);
@@ -84,6 +88,15 @@ export const routes: RouteObject[] = [
     element: (
       <ProtectedRoute>
         <Onboarding />
+      </ProtectedRoute>
+    ),
+  },
+  // Printable inventory: outside the app shell, so the page prints without sidebar or background.
+  {
+    path: "/inventory/print",
+    element: (
+      <ProtectedRoute>
+        <InventoryPrint />
       </ProtectedRoute>
     ),
   },

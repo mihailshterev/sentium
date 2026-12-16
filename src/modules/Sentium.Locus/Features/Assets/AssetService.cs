@@ -29,42 +29,11 @@ internal sealed class AssetService(
 
         var (page, pageSize) = query.Normalize();
         var tree = await db.LoadLocationTreeAsync(ct);
-        var assets = db.Assets.AsNoTracking();
-
-        if (query.LocationId is { } locationId)
-        {
-            var locationIds = query.IncludeSubLocations ? tree.GetSubtreeIds(locationId).ToList() : [locationId];
-            assets = assets.Where(a => locationIds.Contains(a.LocationId));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Category))
-        {
-            var category = query.Category.Trim();
-            assets = assets.Where(a => a.Category == category);
-        }
-
-        foreach (var tag in TagNormalizer.Normalize(query.Tags))
-        {
-            assets = assets.Where(a => a.Tags.Contains(tag));
-        }
-
-        if (query.AgentAccessible is { } accessible)
-        {
-            assets = assets.Where(a => a.IsAgentAccessible == accessible);
-        }
-
-        assets = AssetSearch.ApplyTerms(assets, AssetSearch.ParseTerms(query.Q), tree);
+        var assets = AssetSearch.ApplyFilters(db.Assets.AsNoTracking(), query, tree);
 
         var total = await assets.CountAsync(ct);
 
-        var ordered = query.Sort switch
-        {
-            AssetSort.Updated => assets.OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Id),
-            AssetSort.Created => assets.OrderByDescending(a => a.CreatedAt).ThenBy(a => a.Id),
-            _ => assets.OrderBy(a => a.DisplayName).ThenBy(a => a.Id)
-        };
-
-        var rows = await ordered
+        var rows = await AssetSearch.ApplySort(assets, query.Sort)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(a => new

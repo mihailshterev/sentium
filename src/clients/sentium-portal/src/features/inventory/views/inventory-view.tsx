@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
-import { FolderTree, MapPin, Package, Plus } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { Download, FolderTree, MapPin, Package, Plus } from "lucide-react";
 import styles from "../inventory.module.css";
 import { ApiError } from "@/shared/api/client";
 import { Badge } from "@/shared/ui/badge";
@@ -14,6 +14,7 @@ import { AssetFilterBar } from "../components/asset-filter-bar";
 import { AssetFormDialog } from "../components/asset-form-dialog";
 import { AssetList } from "../components/asset-list";
 import { DeleteLocationDialog } from "../components/delete-location-dialog";
+import { ExportDialog } from "../components/export-dialog";
 import { LocationFormDialog } from "../components/location-form-dialog";
 import { LocationTree } from "../components/location-tree";
 import {
@@ -23,61 +24,17 @@ import {
   useLocations,
   useTaxonomy,
 } from "../hooks/useInventory";
-import type { AssetFilters, AssetSort, InventoryLocation } from "../types/inventory";
+import { useAssetFilterParams } from "../hooks/useAssetFilterParams";
+import type { InventoryLocation } from "../types/inventory";
 
 type LocationDialog = { mode: "create"; parentId: string | null } | { mode: "edit"; location: InventoryLocation };
 
 const errorMessage = (error: unknown) =>
   error instanceof ApiError || error instanceof Error ? error.message : error ? "Something went wrong." : null;
 
-function useFilterParams(): [AssetFilters, (changes: Partial<AssetFilters>) => void] {
-  const [params, setParams] = useSearchParams();
-
-  const filters = useMemo<AssetFilters>(() => {
-    const shared = params.get("shared");
-    return {
-      q: params.get("q") ?? "",
-      locationId: params.get("location"),
-      includeSubLocations: params.get("nested") !== "false",
-      category: params.get("category"),
-      tags: params.getAll("tag"),
-      agentAccessible: shared === null ? null : shared === "true",
-      sort: (params.get("sort") as AssetSort | null) ?? "Name",
-    };
-  }, [params]);
-
-  const update = useCallback(
-    (changes: Partial<AssetFilters>) =>
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          const set = (key: string, value: string | null | undefined) =>
-            value ? next.set(key, value) : next.delete(key);
-
-          if ("q" in changes) set("q", changes.q?.trim());
-          if ("locationId" in changes) set("location", changes.locationId);
-          if ("includeSubLocations" in changes) set("nested", changes.includeSubLocations === false ? "false" : null);
-          if ("category" in changes) set("category", changes.category);
-          if ("agentAccessible" in changes)
-            set("shared", changes.agentAccessible == null ? null : String(changes.agentAccessible));
-          if ("sort" in changes) set("sort", changes.sort === "Name" ? null : changes.sort);
-          if ("tags" in changes) {
-            next.delete("tag");
-            for (const tag of changes.tags ?? []) next.append("tag", tag);
-          }
-          return next;
-        },
-        { replace: true },
-      ),
-    [setParams],
-  );
-
-  return [filters, update];
-}
-
 export function InventoryView() {
   const navigate = useNavigate();
-  const [filters, updateFilters] = useFilterParams();
+  const [filters, updateFilters] = useAssetFilterParams();
 
   const { locations, isLoading: locationsLoading, isError: locationsError } = useLocations();
   const { tags, categories } = useTaxonomy();
@@ -88,6 +45,7 @@ export function InventoryView() {
   const [locationDialog, setLocationDialog] = useState<LocationDialog | null>(null);
   const [locationToDelete, setLocationToDelete] = useState<InventoryLocation | null>(null);
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const selected = locations.find((l) => l.id === filters.locationId) ?? null;
   const hasFilters = !!(filters.q || filters.category || filters.tags?.length || filters.agentAccessible != null);
@@ -111,6 +69,14 @@ export function InventoryView() {
       width="wide"
       actions={
         <>
+          <Button
+            variant="secondary"
+            icon={<Download size={15} />}
+            onClick={() => setExportOpen(true)}
+            disabled={search.isLoading || search.totalCount === 0}
+          >
+            Export
+          </Button>
           <Button
             variant="secondary"
             icon={<MapPin size={15} />}
@@ -247,6 +213,15 @@ export function InventoryView() {
               },
             )
           }
+        />
+      )}
+
+      {exportOpen && (
+        <ExportDialog
+          filters={filters}
+          totalCount={search.totalCount}
+          hasFilters={hasFilters}
+          onClose={() => setExportOpen(false)}
         />
       )}
 

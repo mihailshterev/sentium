@@ -126,3 +126,61 @@ export interface TagCount {
   name: string;
   count: number;
 }
+
+export type ExportFormat = "xlsx" | "csv" | "json";
+
+export interface ExportedAttachment {
+  fileName: string;
+  kind: AttachmentKind;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface ExportedAsset {
+  id: string;
+  displayName: string;
+  category: string | null;
+  locationId: string;
+  locationPath: string;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  serialNumber: string | null;
+  /** yyyy-MM-dd */
+  purchaseDate: string | null;
+  /** yyyy-MM-dd */
+  lastServicedDate: string | null;
+  warrantyInfo: string | null;
+  physicalDescription: string | null;
+  instructions: string | null;
+  /** Null unless the export includes private fields. */
+  agentInstructions: string | null;
+  isAgentAccessible: boolean;
+  tags: string[];
+  attachments: ExportedAttachment[];
+  createdAt: string;
+  createdBy: string | null;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+export interface ExportedLocation {
+  id: string;
+  parentId: string | null;
+  name: string;
+  path: string;
+  description: string | null;
+  /** Null unless the export includes private fields. */
+  accessNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InventoryExport {
+  schemaVersion: number;
+  exportedAt: string;
+  exportedBy: string | null;
+  includesPrivateFields: boolean;
+  locations: ExportedLocation[];
+  assets: ExportedAsset[];
+}
